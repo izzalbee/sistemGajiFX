@@ -15,21 +15,22 @@ import java.util.List;
 /**
  * Class pengontrol utama (Controller) dalam arsitektur aplikasi MVC.
  * Bertanggung jawab untuk menginisialisasi sistem, menyimpan struktur data inti (Model), 
- * dan mengatur alur navigasi (routing) antar antarmuka pengguna (View).
+ * mengelola operasi penambahan maupun penghapusan data pegawai, serta mengatur alur 
+ * navigasi (routing) antar antarmuka pengguna (View).
  */
 public class MainFX extends Application {
     
-    /** Jendela/bingkai utama aplikasi JavaFX yang menampung seluruh tampilan. */
+    /** Jendela atau bingkai utama aplikasi JavaFX yang menampung seluruh tampilan. */
     private Stage primaryStage;
     
-    /** Struktur data yang menyimpan daftar seluruh karyawan yang terdaftar di perusahaan. */
+    /** Struktur data koleksi yang menyimpan daftar seluruh karyawan terdaftar di perusahaan. */
     private List<Karyawan> listKaryawan = new ArrayList<>();
 
     /**
-     * Method daur hidup (lifecycle) utama dari JavaFX yang dipanggil setelah inisialisasi aplikasi.
-     * Bertugas mengatur konfigurasi jendela utama dan menampilkan layar pertama.
+     * Method daur hidup (lifecycle) utama JavaFX yang dieksekusi setelah inisialisasi aplikasi.
+     * Bertugas mengatur judul jendela utama, memuat data awal karyawan, dan menampilkan layar utama.
      * 
-     * @param primaryStage Stage utama yang disediakan oleh platform JavaFX.
+     * @param primaryStage Objek Stage utama yang disediakan oleh runtime JavaFX.
      */
     @Override
     public void start(Stage primaryStage) {
@@ -43,41 +44,82 @@ public class MainFX extends Application {
     }
 
     /**
-     * Mengisi data awal (dummy data) ke dalam memori aplikasi saat sistem pertama kali dijalankan.
-     * Membentuk objek Jabatan, Karyawan Tetap, dan Karyawan Freelance.
+     * Mengisi 10 data awal karyawan yang bervariasi (6 Karyawan Tetap dan 4 Freelance)
+     * lintas departemen, jabatan, masa kerja, tarif upah, dan rekam jam kerja harian.
      */
     private void inisialisasiData() {
-        Jabatan jabManagerIT = new Jabatan("Manager IT", 10000000);
+        // Variasi Jabatan
+        Jabatan jabManagerIT = new Jabatan("Manager IT", 12000000);
+        Jabatan jabSeniorDev = new Jabatan("Senior Backend Programmer", 8500000);
+        Jabatan jabFrontend = new Jabatan("Frontend Developer", 6500000);
         Jabatan jabStaffHRD = new Jabatan("Staff HRD", 5000000);
-        Jabatan jabFreelance = new Jabatan("Freelance Programmer", 0);
-        
-        listKaryawan.add(new KaryawanTetap("T-01", "Budi", jabManagerIT, new Tunjangan(6)));
-        listKaryawan.add(new KaryawanTetap("T-02", "Andi", jabStaffHRD, new Tunjangan(2)));
-        listKaryawan.add(new Freelance("F-01", "Siti", jabFreelance, 100000));
+        Jabatan jabManagerHRD = new Jabatan("Manager HRD", 9500000);
+        Jabatan jabFinance = new Jabatan("Staff Finance & Payroll", 6000000);
+        Jabatan jabFreelanceProg = new Jabatan("Freelance Programmer", 0);
+        Jabatan jabFreelanceUI = new Jabatan("Freelance UI/UX Designer", 0);
+        Jabatan jabFreelanceContent = new Jabatan("Freelance Content Writer", 0);
+
+        // 6 Karyawan Tetap dengan masa kerja berbeda-beda (0 - 7 tahun)
+        listKaryawan.add(new KaryawanTetap("T-01", "Budi Santoso", jabManagerIT, new Tunjangan(7)));
+        listKaryawan.add(new KaryawanTetap("T-02", "Andi Pratama", jabStaffHRD, new Tunjangan(2)));
+        listKaryawan.add(new KaryawanTetap("T-03", "Citra Lestari", jabSeniorDev, new Tunjangan(4)));
+        listKaryawan.add(new KaryawanTetap("T-04", "Dimas Anggara", jabManagerHRD, new Tunjangan(6)));
+        listKaryawan.add(new KaryawanTetap("T-05", "Eka Putri", jabFinance, new Tunjangan(3)));
+        listKaryawan.add(new KaryawanTetap("T-06", "Fajar Nugroho", jabFrontend, new Tunjangan(0)));
+
+        // 4 Karyawan Freelance dengan tarif dan catatan jam kerja berbeda
+        Freelance f1 = new Freelance("F-01", "Siti Aminah", jabFreelanceProg, 120000);
+        f1.tambahJamKerjaHarian(8);
+        f1.tambahJamKerjaHarian(7);
+
+        Freelance f2 = new Freelance("F-02", "Gita Gutawa", jabFreelanceUI, 100000);
+        f2.tambahJamKerjaHarian(6);
+        f2.tambahJamKerjaHarian(8);
+        f2.tambahJamKerjaHarian(5);
+
+        Freelance f3 = new Freelance("F-03", "Hendra Wijaya", jabFreelanceProg, 150000);
+        f3.tambahJamKerjaHarian(8);
+
+        Freelance f4 = new Freelance("F-04", "Indah Permata", jabFreelanceContent, 75000);
+        f4.tambahJamKerjaHarian(4);
+        f4.tambahJamKerjaHarian(6);
+
+        listKaryawan.add(f1);
+        listKaryawan.add(f2);
+        listKaryawan.add(f3);
+        listKaryawan.add(f4);
     }
 
     /**
-     * Mengambil seluruh data karyawan yang tersimpan di dalam sistem.
+     * Mengambil seluruh data karyawan yang tersimpan di dalam memori sistem.
      * 
-     * @return List yang berisi objek-objek keturunan dari abstract class Karyawan.
+     * @return List yang berisi objek-objek turunan dari abstract class Karyawan.
      */
     public List<Karyawan> getListKaryawan() {
         return listKaryawan;
     }
 
-    /** 
-     * Menambahkan entitas karyawan baru ke dalam sistem memori aplikasi.
-     * Dipanggil ketika pengguna berhasil menyimpan data dari form registrasi.
+    /**
+     * Menambahkan entitas karyawan baru ke dalam daftar memori aplikasi.
      * 
-     * @param karyawan Objek Karyawan (KaryawanTetap atau Freelance) yang baru dibuat.
+     * @param karyawan Objek Karyawan (KaryawanTetap atau Freelance) yang akan disimpan.
      */
     public void tambahKaryawan(Karyawan karyawan) {
         listKaryawan.add(karyawan);
     }
 
     /**
-     * Memuat dan menampilkan halaman antarmuka utama (Dashboard dan Direktori).
-     * Method ini menukar Scene yang sedang aktif di Stage utama dengan Scene dari FrameUtamaFX.
+     * Menghapus entitas karyawan terpilih dari daftar memori aplikasi.
+     * 
+     * @param karyawan Objek Karyawan yang akan dihapus dari sistem.
+     */
+    public void hapusKaryawan(Karyawan karyawan) {
+        listKaryawan.remove(karyawan);
+    }
+
+    /**
+     * Memuat dan menampilkan halaman antarmuka utama (Dashboard dan Direktori Karyawan).
+     * Mengganti Scene aktif pada primaryStage dengan Scene milik FrameUtamaFX.
      */
     public void bukaFrameUtama() {
         FrameUtamaFX frameUtama = new FrameUtamaFX(this);
@@ -85,9 +127,10 @@ public class MainFX extends Application {
     }
 
     /**
-     * Memuat dan menampilkan halaman rincian gaji (Detail Gaji) secara dinamis.
+     * Memuat dan menampilkan halaman rincian slip gaji untuk karyawan yang dipilih.
+     * Mengganti Scene aktif pada primaryStage dengan Scene milik FrameDetailFX.
      * 
-     * @param karyawanTerpilih Objek Karyawan spesifik yang datanya ingin dilihat secara rinci.
+     * @param karyawanTerpilih Objek Karyawan spesifik yang akan ditampilkan rincian gajinya.
      */
     public void bukaFrameDetail(Karyawan karyawanTerpilih) {
         FrameDetailFX frameDetail = new FrameDetailFX(this, karyawanTerpilih);
@@ -95,7 +138,7 @@ public class MainFX extends Application {
     }
 
     /**
-     * Method utama bawaan JavaFX untuk memulai lifecycle aplikasi GUI.
+     * Method utama bawaan JavaFX untuk meluncurkan lifecycle aplikasi GUI.
      * 
      * @param args Argumen baris perintah (command line arguments).
      */

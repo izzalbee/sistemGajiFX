@@ -3,9 +3,14 @@ package com.mycompany.sistemgajifx.view;
 import com.mycompany.sistemgajifx.model.*;
 import com.mycompany.sistemgajifx.controller.MainFX;
 
+import java.util.Comparator;
+import java.util.Optional;
+import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -21,34 +26,43 @@ import javafx.stage.Stage;
 
 /**
  * Class View yang mengurus pembangunan antarmuka visual (UI) utama aplikasi.
- * Terdiri dari komponen Layout seperti Sidebar navigasi, Dashboard indikator kinerja (KPI), 
- * dan Tabel Direktori interaktif untuk pendaftaran serta pemantauan entitas Pegawai.
+ * Dilengkapi dengan Dashboard KPI (statistik jumlah pegawai dan estimasi total gaji), 
+ * pencarian real-time (FilteredList), pengurutan dinamis (SortedList), filter kategori, 
+ * serta manajemen tambah dan hapus data pegawai.
  */
 public class FrameUtamaFX {
     
-    /** Kanvas tampilan UI (Scene) yang siap dirender oleh JavaFX. */
+    /** Kanvas tampilan UI (Scene) utama yang siap dirender oleh JavaFX. */
     private Scene scene;
     
-    /** Referensi balik ke Main Controller untuk proses komunikasi (Delegasi/Dependency Injection). */
+    /** Referensi balik ke Main Controller untuk akses data dan navigasi antar frame. */
     private MainFX mainApp;
     
-    /** Menyimpan status kursor (baris tabel) yang sedang disorot/dipilih pengguna. */
+    /** Menyimpan referensi objek karyawan yang sedang dipilih pengguna pada tabel. */
     private Karyawan karyawanTerpilih;
     
-    /** Layout kontainer dasar yang membagi layar ke 5 wilayah tata letak (Top, Bottom, Left, Right, Center). */
+    /** Kontainer tata letak utama yang membagi layar menjadi area sidebar (kiri) dan konten (tengah). */
     private BorderPane rootLayout;
     
-    // Konstanta Skema Warna UI SaaS Modern (Palet Terkustomisasi)
+    /** Kode warna heksadesimal untuk latar belakang utama aplikasi. */
     private final String COLOR_BG = "#F1F5F9"; 
+    
+    /** Kode warna heksadesimal untuk panel sidebar navigasi. */
     private final String COLOR_SIDEBAR = "#4F46E5"; 
+    
+    /** Kode warna heksadesimal aksen biru utama. */
     private final String COLOR_PRIMARY = "#3B82F6"; 
+    
+    /** Kode warna heksadesimal untuk teks utama bertema gelap. */
     private final String COLOR_TEXT_DARK = "#0F172A"; 
+    
+    /** Kode warna heksadesimal untuk teks pendukung bertema redup. */
     private final String COLOR_TEXT_MUTED = "#64748B"; 
 
     /**
-     * Constructor untuk membentuk FrameUtamaFX dan langsung memicu rendering UI.
+     * Constructor untuk membentuk FrameUtamaFX dan langsung merakit komponen antarmukanya.
      * 
-     * @param mainApp Objek referensi milik MainFX untuk mekanisme routing layar.
+     * @param mainApp Objek referensi milik MainFX sebagai pengendali utama aplikasi.
      */
     public FrameUtamaFX(MainFX mainApp) {
         this.mainApp = mainApp;
@@ -56,25 +70,26 @@ public class FrameUtamaFX {
     }
 
     /**
-     * Merakit kerangka utama (Layout Skeleton) dengan menempelkan panel Sidebar di kiri 
-     * dan panel Dashboard di tengah.
+     * Merakit kerangka tata letak utama (BorderPane) dengan menempatkan panel Sidebar 
+     * di sisi kiri dan halaman Dashboard sebagai tampilan awal di bagian tengah.
      */
     private void buatTampilanUtama() {
         rootLayout = new BorderPane();
         rootLayout.setStyle("-fx-background-color: " + COLOR_BG + ";");
         rootLayout.setLeft(buatSidebar());
         rootLayout.setCenter(buatHalamanDashboard());
-        this.scene = new Scene(rootLayout, 1100, 700);
+        this.scene = new Scene(rootLayout, 1150, 720);
     }
 
     /**
-     * Membangun panel penahan menu (Sidebar) beraksen melayang di sisi kiri layar.
+     * Membangun komponen sidebar navigasi di sisi kiri layar yang berisi logo aplikasi 
+     * serta tombol perpindahan halaman antara Overview dan Employee Data.
      * 
-     * @return Komponen kontainer vertikal (VBox) berisi tipografi logo dan navigasi button.
+     * @return VBox yang berisi elemen logo dan tombol-tombol menu navigasi.
      */
     private VBox buatSidebar() {
         VBox sidebar = new VBox(20);
-        sidebar.setPrefWidth(260);
+        sidebar.setPrefWidth(250);
         sidebar.setStyle("-fx-background-color: " + COLOR_SIDEBAR + "; -fx-padding: 30 20;");
         
         DropShadow shadow = new DropShadow(25, Color.rgb(0, 0, 0, 0.1));
@@ -96,7 +111,6 @@ public class FrameUtamaFX {
         Button btnDashboard = buatTombolMenu("Overview");
         Button btnDataKaryawan = buatTombolMenu("Employee Data");
 
-        // Peristiwa navigasi penukaran isi komponen tengah (Center Box)
         btnDashboard.setOnAction(e -> rootLayout.setCenter(buatHalamanDashboard()));
         btnDataKaryawan.setOnAction(e -> rootLayout.setCenter(buatHalamanDataKaryawan()));
 
@@ -105,11 +119,10 @@ public class FrameUtamaFX {
     }
 
     /**
-     * Pabrik komponen (Factory Component) khusus untuk mencetak tombol menu dinamis.
-     * Berisi implementasi CSS Pseudo-class Hover untuk animasi transisi warna minimalis.
+     * Membuat komponen tombol navigasi sidebar dengan gaya kustom dan efek hover.
      * 
-     * @param teks Nilai tulisan (String) yang di-render di atas tombol.
-     * @return Tombol interaktif (Button).
+     * @param teks Teks label yang akan ditampilkan pada tombol menu.
+     * @return Komponen Button dengan styling modern dan event hover.
      */
     private Button buatTombolMenu(String teks) {
         Button btn = new Button(teks);
@@ -125,10 +138,10 @@ public class FrameUtamaFX {
     }
 
     /**
-     * Membangun panel Insight Eksekutif (Dashboard) yang menampilkan matrik kuantitatif.
-     * Menghitung total data populasi Karyawan Tetap dan Freelance secara otomatis.
+     * Membangun halaman Dashboard Insight yang menyajikan statistik populasi karyawan 
+     * (Total, Tetap, dan Freelance) serta kartu estimasi total beban gaji bulanan perusahaan.
      * 
-     * @return VBox yang menyajikan statistik berwujud Kartu Grafis (Cards).
+     * @return VBox yang berisi header perusahaan dan kumpulan kartu statistik.
      */
     private VBox buatHalamanDashboard() {
         VBox layout = new VBox(30);
@@ -148,39 +161,46 @@ public class FrameUtamaFX {
         lblSubWelcome.setTextFill(Color.web(COLOR_TEXT_MUTED));
         headerText.getChildren().addAll(lblCompany, lblWelcome, lblSubWelcome);
 
-        HBox gridKartu = new HBox(25);
+        HBox gridKartu = new HBox(20);
         
-        // Komputasi Streaming API Data Karyawan dari Main Controller
         int totalKaryawan = mainApp.getListKaryawan().size();
         long totalTetap = mainApp.getListKaryawan().stream().filter(k -> k instanceof KaryawanTetap).count();
         long totalFreelance = mainApp.getListKaryawan().stream().filter(k -> k instanceof Freelance).count();
+        
+        double totalPengeluaran = mainApp.getListKaryawan().stream()
+                .mapToDouble(Karyawan::hitungGaji)
+                .sum();
+        String formatPengeluaran = String.format("Rp%,.0f", totalPengeluaran).replace(',', '.');
 
         gridKartu.getChildren().addAll(
-            buatKartuBerwarna("Total Karyawan", String.valueOf(totalKaryawan), "#3B82F6", "#2563EB"),
-            buatKartuBerwarna("Karyawan Tetap", String.valueOf(totalTetap), "#10B981", "#059669"),
-            buatKartuBerwarna("Freelance", String.valueOf(totalFreelance), "#F59E0B", "#D97706")
+            buatKartuBerwarna("Total Karyawan", String.valueOf(totalKaryawan), "#3B82F6", "#2563EB", 190),
+            buatKartuBerwarna("Karyawan Tetap", String.valueOf(totalTetap), "#10B981", "#059669", 190),
+            buatKartuBerwarna("Freelance", String.valueOf(totalFreelance), "#F59E0B", "#D97706", 190)
         );
 
-        layout.getChildren().addAll(headerText, gridKartu);
+        VBox kartuAnggaran = buatKartuBerwarna("Estimasi Total Gaji Bulanan Perusahaan", formatPengeluaran, "#4F46E5", "#312E81", 610);
+
+        layout.getChildren().addAll(headerText, gridKartu, kartuAnggaran);
         return layout;
     }
 
     /**
-     * Pabrik komponen untuk membentuk bingkai kartu 3D berestetika gradasi linier.
+     * Membuat komponen kartu statistik (KPI Card) dengan latar belakang gradasi warna dan efek bayangan.
      * 
-     * @param judul      Slogan/Keterangan metrik (misal: "Total Karyawan").
-     * @param angka      Nilai hasil komputasi yang dirender dalam ukuran masif (bold 48).
-     * @param colorStart Nilai hex warna awal gradasi.
-     * @param colorEnd   Nilai hex warna ujung pudar gradasi.
-     * @return VBox yang dimodifikasi layaknya komponen Panel Kotak (Card Widget).
+     * @param judul      Judul metrik yang ditampilkan pada bagian atas kartu.
+     * @param angka      Nilai statistik utama yang ditampilkan dengan ukuran font besar.
+     * @param colorStart Kode warna heksadesimal awal untuk gradasi linier.
+     * @param colorEnd   Kode warna heksadesimal akhir untuk gradasi linier.
+     * @param lebar      Lebar preferensi kartu dalam satuan piksel.
+     * @return VBox yang telah ditata menyerupai kartu informasi modern.
      */
-    private VBox buatKartuBerwarna(String judul, String angka, String colorStart, String colorEnd) {
-        VBox card = new VBox(15);
+    private VBox buatKartuBerwarna(String judul, String angka, String colorStart, String colorEnd, double lebar) {
+        VBox card = new VBox(12);
         card.setAlignment(Pos.CENTER_LEFT);
-        card.setPrefWidth(240);
-        card.setPrefHeight(150);
+        card.setPrefWidth(lebar);
+        card.setPrefHeight(140);
         
-        String gradientStyle = String.format("-fx-background-color: linear-gradient(to bottom right, %s, %s); -fx-background-radius: 16; -fx-padding: 30;", colorStart, colorEnd);
+        String gradientStyle = String.format("-fx-background-color: linear-gradient(to bottom right, %s, %s); -fx-background-radius: 16; -fx-padding: 25;", colorStart, colorEnd);
         card.setStyle(gradientStyle);
         
         DropShadow shadow = new DropShadow(20, Color.rgb(0, 0, 0, 0.15));
@@ -188,12 +208,12 @@ public class FrameUtamaFX {
         card.setEffect(shadow);
 
         Label lblJudul = new Label(judul);
-        lblJudul.setFont(Font.font("Segoe UI", FontWeight.SEMI_BOLD, 16));
+        lblJudul.setFont(Font.font("Segoe UI", FontWeight.SEMI_BOLD, 15));
         lblJudul.setTextFill(Color.WHITE);
         lblJudul.setOpacity(0.9);
 
         Label lblAngka = new Label(angka);
-        lblAngka.setFont(Font.font("Segoe UI", FontWeight.BOLD, 48));
+        lblAngka.setFont(Font.font("Segoe UI", FontWeight.BOLD, 38));
         lblAngka.setTextFill(Color.WHITE);
 
         card.getChildren().addAll(lblJudul, lblAngka);
@@ -201,15 +221,36 @@ public class FrameUtamaFX {
     }
 
     /**
-     * Membangun panel operasional (Employee Directory) yang berisi fitur tabel rekap Data Pegawai
-     * beserta navigasi peluncur Modul Registrasi (Form Data).
+     * Menentukan kategori departemen berdasarkan kata kunci pada nama jabatan pegawai.
      * 
-     * @return Kontainer VBox interaktif berlapis tabel dan tombol aksi.
+     * @param k Objek Karyawan yang akan dideteksi departemennya.
+     * @return Nama departemen ("IT & Product", "HRD", "Finance", atau "Marketing").
+     */
+    private String deteksiDepartemen(Karyawan k) {
+        String jab = k.getJabatan().getNamaJabatan().toLowerCase();
+        if (jab.contains("it") || jab.contains("programmer") || jab.contains("developer") || jab.contains("ui/ux")) {
+            return "IT & Product";
+        } else if (jab.contains("hrd")) {
+            return "HRD";
+        } else if (jab.contains("finance")) {
+            return "Finance";
+        } else {
+            return "Marketing";
+        }
+    }
+
+    /**
+     * Membangun halaman Direktori Karyawan yang memuat kontrol pencarian real-time (FilteredList),
+     * filter status pegawai, pengurutan dinamis (SortedList), tabel direktori interaktif,
+     * serta tombol aksi tambah, hapus, dan lihat detail gaji.
+     * 
+     * @return VBox yang berisi seluruh antarmuka pengelolaan direktori karyawan.
      */
     private VBox buatHalamanDataKaryawan() {
-        VBox layout = new VBox(25);
-        layout.setPadding(new Insets(40));
+        VBox layout = new VBox(20);
+        layout.setPadding(new Insets(35, 40, 35, 40));
 
+        // 1. HEADER & TOMBOL TAMBAH
         HBox headerBox = new HBox();
         headerBox.setAlignment(Pos.CENTER_LEFT);
 
@@ -217,8 +258,8 @@ public class FrameUtamaFX {
         Label lblJudul = new Label("Direktori Karyawan");
         lblJudul.setFont(Font.font("Segoe UI", FontWeight.BOLD, 28));
         lblJudul.setTextFill(Color.web(COLOR_TEXT_DARK));
-        Label lblSubJudul = new Label("Daftar lengkap pegawai berdasarkan departemen.");
-        lblSubJudul.setFont(Font.font("Segoe UI", 15));
+        Label lblSubJudul = new Label("Cari, urutkan, dan kelola data seluruh pegawai perusahaan.");
+        lblSubJudul.setFont(Font.font("Segoe UI", 14));
         lblSubJudul.setTextFill(Color.web(COLOR_TEXT_MUTED));
         textHeader.getChildren().addAll(lblJudul, lblSubJudul);
 
@@ -232,7 +273,45 @@ public class FrameUtamaFX {
 
         headerBox.getChildren().addAll(textHeader, spacer, btnTambah);
 
-        // Styling Tabel tanpa border kaku (Borderless Table)
+        // 2. CONTROL BAR: SEARCH, FILTER TIPE, & SORTING
+        HBox controlBar = new HBox(12);
+        controlBar.setAlignment(Pos.CENTER_LEFT);
+        controlBar.setStyle("-fx-background-color: white; -fx-padding: 12 16; -fx-background-radius: 10;");
+        DropShadow barShadow = new DropShadow(10, Color.rgb(0, 0, 0, 0.03));
+        controlBar.setEffect(barShadow);
+
+        TextField txtSearch = new TextField();
+        txtSearch.setPromptText("Cari ID, Nama, Posisi, atau Departemen...");
+        txtSearch.setPrefWidth(320);
+        txtSearch.setStyle("-fx-font-family: 'Segoe UI'; -fx-font-size: 13px; -fx-padding: 8 12; -fx-background-radius: 6; -fx-border-color: #CBD5E1; -fx-border-radius: 6;");
+
+        ComboBox<String> cmbFilterTipe = new ComboBox<>();
+        cmbFilterTipe.getItems().addAll("Semua Tipe", "Karyawan Tetap", "Freelance");
+        cmbFilterTipe.setValue("Semua Tipe");
+        cmbFilterTipe.setStyle("-fx-font-family: 'Segoe UI'; -fx-font-size: 13px; -fx-background-radius: 6;");
+
+        ComboBox<String> cmbUrutkan = new ComboBox<>();
+        cmbUrutkan.getItems().addAll(
+            "Urutkan: Default",
+            "Nama (A - Z)",
+            "Nama (Z - A)",
+            "Gaji Tertinggi",
+            "Gaji Terendah",
+            "ID Pegawai (A - Z)"
+        );
+        cmbUrutkan.setValue("Urutkan: Default");
+        cmbUrutkan.setStyle("-fx-font-family: 'Segoe UI'; -fx-font-size: 13px; -fx-background-radius: 6;");
+
+        Label lblInfoHasil = new Label();
+        lblInfoHasil.setFont(Font.font("Segoe UI", FontWeight.SEMI_BOLD, 13));
+        lblInfoHasil.setTextFill(Color.web(COLOR_TEXT_MUTED));
+
+        Region barSpacer = new Region();
+        HBox.setHgrow(barSpacer, Priority.ALWAYS);
+
+        controlBar.getChildren().addAll(txtSearch, cmbFilterTipe, cmbUrutkan, barSpacer, lblInfoHasil);
+
+        // 3. TABEL KARYAWAN
         VBox tableContainer = new VBox();
         tableContainer.setStyle("-fx-background-color: white; -fx-background-radius: 12; -fx-padding: 10;");
         DropShadow tableShadow = new DropShadow(15, Color.rgb(0, 0, 0, 0.04));
@@ -243,32 +322,50 @@ public class FrameUtamaFX {
             "-fx-background-color: white;" +
             "-fx-border-color: transparent;" +
             "-fx-font-family: 'Segoe UI';" +
-            "-fx-font-size: 14px;" +
+            "-fx-font-size: 13.5px;" +
             "-fx-table-cell-border-color: transparent;" +
             "-fx-selection-bar: #EEF2FF;" +             
             "-fx-selection-bar-non-focused: #EEF2FF;" + 
             "-fx-selection-bar-text: #4F46E5;"          
         );
         tabel.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        tabel.setPlaceholder(new Label("Tidak ada data karyawan yang sesuai dengan pencarian."));
         
-        TableColumn<Karyawan, String> colDept = new TableColumn<>("Departemen");
-        colDept.setCellValueFactory(data -> {
-            String jab = data.getValue().getJabatan().getNamaJabatan().toLowerCase();
-            return new SimpleStringProperty(jab.contains("it") || jab.contains("programmer") ? "IT" : "HRD");
-        });
-
-        TableColumn<Karyawan, String> colId = new TableColumn<>("ID Pegawai");
+        TableColumn<Karyawan, String> colId = new TableColumn<>("ID");
+        colId.setMaxWidth(90);
         colId.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getId()));
-        
+
         TableColumn<Karyawan, String> colNama = new TableColumn<>("Nama Lengkap");
         colNama.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getNama()));
+
+        TableColumn<Karyawan, String> colDept = new TableColumn<>("Departemen");
+        colDept.setCellValueFactory(data -> new SimpleStringProperty(deteksiDepartemen(data.getValue())));
         
         TableColumn<Karyawan, String> colJabatan = new TableColumn<>("Posisi");
         colJabatan.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getJabatan().getNamaJabatan()));
 
-        tabel.getColumns().addAll(colDept, colId, colNama, colJabatan);
+        TableColumn<Karyawan, String> colTipe = new TableColumn<>("Status");
+        colTipe.setMaxWidth(120);
+        colTipe.setCellValueFactory(data -> new SimpleStringProperty(
+            data.getValue() instanceof KaryawanTetap ? "Tetap" : "Freelance"
+        ));
+
+        TableColumn<Karyawan, Number> colGaji = new TableColumn<>("Total Gaji");
+        colGaji.setCellValueFactory(data -> new SimpleDoubleProperty(data.getValue().hitungGaji()));
+        colGaji.setCellFactory(col -> new TableCell<Karyawan, Number>() {
+            @Override
+            protected void updateItem(Number item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(String.format("Rp%,.0f", item.doubleValue()).replace(',', '.'));
+                }
+            }
+        });
+
+        tabel.getColumns().addAll(colId, colNama, colDept, colJabatan, colTipe, colGaji);
         
-        // Logika Intervensi Style Hover Baris
         tabel.setRowFactory(tv -> {
             TableRow<Karyawan> row = new TableRow<>();
             row.selectedProperty().addListener((obs, wasSelected, isNowSelected) -> {
@@ -282,56 +379,140 @@ public class FrameUtamaFX {
             });
             return row;
         });
-        
-        ObservableList<Karyawan> observableKaryawan = FXCollections.observableArrayList(mainApp.getListKaryawan());
-        tabel.setItems(observableKaryawan);
-        VBox.setVgrow(tabel, Priority.ALWAYS);
-        
-        tableContainer.getChildren().add(tabel);
-        VBox.setVgrow(tableContainer, Priority.ALWAYS);
 
-        // Trigger peluncur Modul Popup Formulir
-        btnTambah.setOnAction(e -> tampilkanFormTambah(tabel));
+        // 4. LOGIKA WRAPPING: ObservableList -> FilteredList -> SortedList
+        ObservableList<Karyawan> masterData = FXCollections.observableArrayList(mainApp.getListKaryawan());
+        FilteredList<Karyawan> filteredData = new FilteredList<>(masterData, p -> true);
+        SortedList<Karyawan> sortedData = new SortedList<>(filteredData);
 
-        Button btnLihatDetail = new Button("Lihat Detail Gaji");
-        btnLihatDetail.setStyle("-fx-background-color: " + COLOR_SIDEBAR + "; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-family: 'Segoe UI'; -fx-padding: 12 25; -fx-background-radius: 8; -fx-cursor: hand;");
-        btnLihatDetail.setDisable(true);
-        
-        btnLihatDetail.setOnMouseEntered(e -> {
-            if(!btnLihatDetail.isDisabled()) btnLihatDetail.setStyle("-fx-background-color: #4338CA; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-family: 'Segoe UI'; -fx-padding: 12 25; -fx-background-radius: 8; -fx-cursor: hand;");
-        });
-        btnLihatDetail.setOnMouseExited(e -> {
-            if(!btnLihatDetail.isDisabled()) btnLihatDetail.setStyle("-fx-background-color: " + COLOR_SIDEBAR + "; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-family: 'Segoe UI'; -fx-padding: 12 25; -fx-background-radius: 8; -fx-cursor: hand;");
-        });
+        sortedData.comparatorProperty().bind(tabel.comparatorProperty());
+        tabel.setItems(sortedData);
 
-        // Event listener tabel (Kondisi saat baris dipilih)
-        tabel.getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) -> {
-            if (newSel != null) {
-                karyawanTerpilih = newSel;
-                btnLihatDetail.setDisable(false);
-                btnLihatDetail.setStyle("-fx-background-color: " + COLOR_SIDEBAR + "; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-family: 'Segoe UI'; -fx-padding: 12 25; -fx-background-radius: 8; -fx-cursor: hand;");
+        Runnable updateFilter = () -> {
+            String keyword = txtSearch.getText() == null ? "" : txtSearch.getText().toLowerCase().trim();
+            String tipeDipilih = cmbFilterTipe.getValue();
+
+            filteredData.setPredicate(karyawan -> {
+                if ("Karyawan Tetap".equals(tipeDipilih) && !(karyawan instanceof KaryawanTetap)) {
+                    return false;
+                }
+                if ("Freelance".equals(tipeDipilih) && !(karyawan instanceof Freelance)) {
+                    return false;
+                }
+
+                if (keyword.isEmpty()) {
+                    return true;
+                }
+
+                return karyawan.getId().toLowerCase().contains(keyword)
+                    || karyawan.getNama().toLowerCase().contains(keyword)
+                    || karyawan.getJabatan().getNamaJabatan().toLowerCase().contains(keyword)
+                    || deteksiDepartemen(karyawan).toLowerCase().contains(keyword);
+            });
+
+            lblInfoHasil.setText("Menampilkan " + sortedData.size() + " dari " + masterData.size() + " pegawai");
+        };
+
+        updateFilter.run();
+
+        txtSearch.textProperty().addListener((obs, oldVal, newVal) -> updateFilter.run());
+        cmbFilterTipe.setOnAction(e -> updateFilter.run());
+
+        cmbUrutkan.setOnAction(e -> {
+            String pilihan = cmbUrutkan.getValue();
+            tabel.getSortOrder().clear();
+            sortedData.comparatorProperty().unbind();
+
+            switch (pilihan) {
+                case "Nama (A - Z)":
+                    sortedData.setComparator(Comparator.comparing(Karyawan::getNama, String.CASE_INSENSITIVE_ORDER));
+                    break;
+                case "Nama (Z - A)":
+                    sortedData.setComparator(Comparator.comparing(Karyawan::getNama, String.CASE_INSENSITIVE_ORDER).reversed());
+                    break;
+                case "Gaji Tertinggi":
+                    sortedData.setComparator(Comparator.comparingDouble(Karyawan::hitungGaji).reversed());
+                    break;
+                case "Gaji Terendah":
+                    sortedData.setComparator(Comparator.comparingDouble(Karyawan::hitungGaji));
+                    break;
+                case "ID Pegawai (A - Z)":
+                    sortedData.setComparator(Comparator.comparing(Karyawan::getId, String.CASE_INSENSITIVE_ORDER));
+                    break;
+                default:
+                    sortedData.setComparator(null);
+                    sortedData.comparatorProperty().bind(tabel.comparatorProperty());
+                    break;
             }
         });
 
+        VBox.setVgrow(tabel, Priority.ALWAYS);
+        tableContainer.getChildren().add(tabel);
+        VBox.setVgrow(tableContainer, Priority.ALWAYS);
+
+        // 5. TOMBOL AKSI BAWAH (HAPUS & LIHAT DETAIL)
+        Button btnHapus = new Button("Hapus Pegawai");
+        btnHapus.setStyle("-fx-background-color: #EF4444; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-family: 'Segoe UI'; -fx-padding: 11 22; -fx-background-radius: 8; -fx-cursor: hand;");
+        btnHapus.setDisable(true);
+        btnHapus.setOnMouseEntered(e -> {
+            if (!btnHapus.isDisabled()) btnHapus.setStyle("-fx-background-color: #DC2626; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-family: 'Segoe UI'; -fx-padding: 11 22; -fx-background-radius: 8; -fx-cursor: hand;");
+        });
+        btnHapus.setOnMouseExited(e -> {
+            if (!btnHapus.isDisabled()) btnHapus.setStyle("-fx-background-color: #EF4444; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-family: 'Segoe UI'; -fx-padding: 11 22; -fx-background-radius: 8; -fx-cursor: hand;");
+        });
+
+        Button btnLihatDetail = new Button("Lihat Detail Gaji");
+        btnLihatDetail.setStyle("-fx-background-color: " + COLOR_SIDEBAR + "; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-family: 'Segoe UI'; -fx-padding: 11 25; -fx-background-radius: 8; -fx-cursor: hand;");
+        btnLihatDetail.setDisable(true);
+        btnLihatDetail.setOnMouseEntered(e -> {
+            if(!btnLihatDetail.isDisabled()) btnLihatDetail.setStyle("-fx-background-color: #4338CA; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-family: 'Segoe UI'; -fx-padding: 11 25; -fx-background-radius: 8; -fx-cursor: hand;");
+        });
+        btnLihatDetail.setOnMouseExited(e -> {
+            if(!btnLihatDetail.isDisabled()) btnLihatDetail.setStyle("-fx-background-color: " + COLOR_SIDEBAR + "; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-family: 'Segoe UI'; -fx-padding: 11 25; -fx-background-radius: 8; -fx-cursor: hand;");
+        });
+
+        tabel.getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) -> {
+            karyawanTerpilih = newSel;
+            boolean kosong = (newSel == null);
+            btnLihatDetail.setDisable(kosong);
+            btnHapus.setDisable(kosong);
+        });
+
+        btnTambah.setOnAction(e -> tampilkanFormTambah(masterData, updateFilter));
         btnLihatDetail.setOnAction(e -> mainApp.bukaFrameDetail(karyawanTerpilih));
 
-        HBox bottomBox = new HBox(btnLihatDetail);
+        btnHapus.setOnAction(e -> {
+            if (karyawanTerpilih != null) {
+                Alert konfirmasi = new Alert(Alert.AlertType.CONFIRMATION);
+                konfirmasi.setTitle("Konfirmasi Hapus");
+                konfirmasi.setHeaderText("Hapus data " + karyawanTerpilih.getNama() + "?");
+                konfirmasi.setContentText("Data yang dihapus tidak dapat dikembalikan.");
+                Optional<ButtonType> hasil = konfirmasi.showAndWait();
+                if (hasil.isPresent() && hasil.get() == ButtonType.OK) {
+                    mainApp.hapusKaryawan(karyawanTerpilih);
+                    masterData.remove(karyawanTerpilih);
+                    updateFilter.run();
+                }
+            }
+        });
+
+        HBox bottomBox = new HBox(12, btnHapus, btnLihatDetail);
         bottomBox.setAlignment(Pos.CENTER_RIGHT);
 
-        layout.getChildren().addAll(headerBox, tableContainer, bottomBox);
+        layout.getChildren().addAll(headerBox, controlBar, tableContainer, bottomBox);
         return layout;
     }
 
     /**
-     * Membuka Sub-jendela Popup (Modal Window) untuk melakukan input data secara dinamis.
-     * Logika formulir terhubung dengan prinsip instansiasi polymorphism (objek dapat berubah
-     * bergantung pada combobox Tipe Pegawai).
+     * Membuka jendela dialog modal (Pop-up Window) untuk registrasi pegawai baru secara dinamis.
+     * Formulir menyesuaikan kolom isian berdasarkan tipe pegawai yang dipilih (Karyawan Tetap atau Freelance)
+     * dan langsung memperbarui daftar pencarian serta pengurutan pada tabel.
      * 
-     * @param tabel Komponen TableView yang disuplai agar data dapat direfresh saat submit sukses.
+     * @param masterData   ObservableList utama yang menampung seluruh data karyawan pada tampilan tabel.
+     * @param updateFilter Fungsi callback untuk memperbarui predikat filter dan indikator jumlah data.
      */
-    private void tampilkanFormTambah(TableView<Karyawan> tabel) {
+    private void tampilkanFormTambah(ObservableList<Karyawan> masterData, Runnable updateFilter) {
         Stage stage = new Stage();
-        // Cegah user mengeklik aplikasi utama saat form pop-up terbuka
         stage.initModality(Modality.APPLICATION_MODAL); 
         stage.setTitle("Registrasi Pegawai Baru");
 
@@ -343,7 +524,7 @@ public class FrameUtamaFX {
         lblJudul.setFont(Font.font("Segoe UI", FontWeight.BOLD, 22));
         lblJudul.setTextFill(Color.web(COLOR_TEXT_DARK));
 
-        TextField txtId = buatTextField("ID Pegawai (Contoh: T-03)");
+        TextField txtId = buatTextField("ID Pegawai (Contoh: T-07)");
         TextField txtNama = buatTextField("Nama Lengkap");
         TextField txtJabatan = buatTextField("Nama Jabatan (Contoh: IT Support)");
         
@@ -355,7 +536,6 @@ public class FrameUtamaFX {
         TextField txtGajiPokok = buatTextField("Gaji Pokok Jabatan (Rp)");
         TextField txtSpesifik = buatTextField("Masa Kerja (Dalam Tahun)");
 
-        // Mekanisme Form Adaptif (Dinamis)
         cmbTipe.setOnAction(e -> {
             if(cmbTipe.getValue().equals("Freelance")) {
                 txtGajiPokok.setText("0");
@@ -373,7 +553,6 @@ public class FrameUtamaFX {
         Button btnSimpan = new Button("Simpan Data Karyawan");
         btnSimpan.setStyle("-fx-background-color: " + COLOR_PRIMARY + "; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 12; -fx-background-radius: 8; -fx-pref-width: 350px; -fx-cursor: hand;");
         
-        // Pengecekan Validasi dan Parsing Input
         btnSimpan.setOnAction(e -> {
             try {
                 String id = txtId.getText().trim();
@@ -396,9 +575,8 @@ public class FrameUtamaFX {
                 }
 
                 mainApp.tambahKaryawan(kBaru);
-                
-                // Segarkan tabel secara visual (Data Binding)
-                tabel.setItems(FXCollections.observableArrayList(mainApp.getListKaryawan()));
+                masterData.add(kBaru);
+                updateFilter.run();
                 stage.close(); 
 
             } catch (NumberFormatException ex) {
@@ -418,10 +596,10 @@ public class FrameUtamaFX {
     }
 
     /**
-     * Membangun kolom isian teks (Input Field) yang termodifikasi oleh CSS agar presisi dan elegan.
+     * Membuat komponen kolom isian teks (TextField) dengan gaya visual seragam.
      * 
-     * @param prompt Instruksi teks bayangan (placeholder).
-     * @return Komponen TextField yang siap dirangkai di dalam form.
+     * @param prompt Teks petunjuk (placeholder) yang muncul saat kolom masih kosong.
+     * @return Komponen TextField yang telah diberi styling border dan padding.
      */
     private TextField buatTextField(String prompt) {
         TextField tf = new TextField();
@@ -431,9 +609,9 @@ public class FrameUtamaFX {
     }
 
     /**
-     * Mengekspos (mengembalikan) Canvas Layar yang telah dirakit penuh agar dapat dikendalikan MainFX.
+     * Mengambil kanvas tampilan utama (Scene) yang telah dirakit lengkap.
      * 
-     * @return Objek tipe Scene (Layar UI siap render).
+     * @return Objek Scene milik FrameUtamaFX.
      */
     public Scene getScene() {
         return scene;

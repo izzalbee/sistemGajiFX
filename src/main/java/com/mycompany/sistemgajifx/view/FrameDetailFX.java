@@ -32,11 +32,22 @@ public class FrameDetailFX {
     /** Data pegawai spesifik yang informasinya sedang dirender. */
     private Karyawan karyawan;
 
+    /** Label penampil nama lengkap karyawan pada header kartu rincian. */
     private Label lblNamaDetail;
+    
+    /** Label penampil nama jabatan atau posisi karyawan. */
     private Label lblJabatanDetail;
+    
+    /** Label penampil rincian gaji pokok dasar jabatan. */
     private Label lblGajiPokok;
+    
+    /** Label penampil informasi spesifik sesuai tipe pegawai (tunjangan atau tarif & total jam kerja). */
     private Label lblInfoTambahan;
+    
+    /** Label penampil total akhir gaji bersih (Take-Home Pay) yang diterima karyawan. */
     private Label lblTotalGaji;
+    
+    /** Tombol aksi khusus untuk menambahkan rekam jam kerja harian bagi pegawai Freelance. */
     private Button btnInputJam;
 
     /**
@@ -49,7 +60,7 @@ public class FrameDetailFX {
         this.mainApp = mainApp;
         this.karyawan = karyawan;
         buatTampilan();
-        perbaruiTeks(); // Lakukan update teks pertama kali form dipanggil
+        perbaruiTeks();
     }
 
     /**
@@ -176,20 +187,18 @@ public class FrameDetailFX {
      * Memperbarui komponen visual teks di layar yang diambil langsung (real-time) 
      * dari state objek memori (Model). 
      * Memanfaatkan string formatter "%,.0f" untuk memanipulasi konversi ribuan standar Rupiah, 
-     * serta melalukan filter kondisi render tombol secara pintar (tersembunyi jika tipe data bukan Freelance).
+     * serta melakukan filter kondisi render tombol secara pintar (tersembunyi jika tipe data bukan Freelance).
      */
     private void perbaruiTeks() {
         lblNamaDetail.setText(karyawan.getNama());
         lblJabatanDetail.setText(karyawan.getJabatan().getNamaJabatan());
         lblTotalGaji.setText(String.format("Rp%,.0f", karyawan.hitungGaji()).replace(',', '.'));
 
-        // Filter tipe Polymorphism Down-Casting untuk mengakses fungsi spesifik tiap pewaris
         if (karyawan instanceof KaryawanTetap) {
             KaryawanTetap kt = (KaryawanTetap) karyawan;
             lblGajiPokok.setText(String.format("Gaji Pokok Jabatan: Rp%,.0f", kt.getGajiPokok()).replace(',', '.'));
             lblInfoTambahan.setText(String.format("Tunjangan Masa Kerja (%d Tahun): Rp%,.0f", kt.getTunjangan().getMasaKerja(), kt.getTunjangan().hitungNominal()).replace(',', '.'));
             
-            // Logika UI adaptif: Tombol dinonaktifkan dari hirarki tata letak karena tidak diperlukan
             btnInputJam.setVisible(false); 
             btnInputJam.setManaged(false); 
             
