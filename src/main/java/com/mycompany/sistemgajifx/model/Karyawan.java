@@ -5,7 +5,7 @@ package com.mycompany.sistemgajifx.model;
  * Class ini mendefinisikan atribut dan perilaku umum yang akan diwariskan (Inheritance)
  * kepada class spesifik seperti KaryawanTetap dan Freelance.
  */
-public abstract class Karyawan {
+public abstract class Karyawan implements Penggajian {
     
     /** Nomor identitas unik pegawai. */
     private String id;
@@ -64,15 +64,6 @@ public abstract class Karyawan {
     public double getGajiPokok() { 
         return jabatan.getGajiPokok(); 
     }
-
-    /**
-     * Method abstract untuk mengkalkulasi total gaji akhir (Take-Home Pay).
-     * Memaksa setiap subclass (anak class) untuk mendefinisikan rumus perhitungannya masing-masing
-     * (Penerapan konsep Polymorphism).
-     * 
-     * @return Total nominal gaji akhir.
-     */
-    public abstract double hitungGaji();
 
     /**
      * Menghasilkan representasi teks dari objek Karyawan.
