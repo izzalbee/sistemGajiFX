@@ -1,11 +1,13 @@
 package com.mycompany.sistemgajifx.model;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Class turunan (Subclass) yang merepresentasikan Pegawai Lepas (Part-time / Freelance).
- * Model penggajian tidak berdasarkan masa kerja, melainkan kalkulasi tarif per jam yang diakumulasikan.
+ * Model penggajian tidak berdasarkan masa kerja, melainkan kalkulasi tarif per jam yang diakumulasikan
+ * dan dibayarkan sesuai siklus tanggal mulai kontrak.
  */
 public class Freelance extends Karyawan {
     
@@ -18,13 +20,14 @@ public class Freelance extends Karyawan {
     /**
      * Constructor untuk menyiapkan entitas pekerja lepas (Freelance).
      *
-     * @param id          ID unik (misal: "F-01").
-     * @param nama        Nama pegawai lepas.
-     * @param jabatan     Objek Jabatan (umumnya gaji pokok diset ke-0 untuk model ini).
-     * @param tarifPerJam Tarif yang disepakati untuk upah setiap jam (dalam Rupiah).
+     * @param id           ID unik (misal: "F-01").
+     * @param nama         Nama pegawai lepas.
+     * @param jabatan      Objek Jabatan (umumnya gaji pokok diset ke-0 untuk model ini).
+     * @param tarifPerJam  Tarif yang disepakati untuk upah setiap jam (dalam Rupiah).
+     * @param tanggalMasuk Tanggal mulai kontrak kerja pegawai lepas.
      */
-    public Freelance(String id, String nama, Jabatan jabatan, double tarifPerJam) {
-        super(id, nama, jabatan);
+    public Freelance(String id, String nama, Jabatan jabatan, double tarifPerJam, LocalDate tanggalMasuk) {
+        super(id, nama, jabatan, tanggalMasuk);
         this.tarifPerJam = tarifPerJam;
         this.jamKerjaHarian = new ArrayList<>();
     }

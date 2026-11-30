@@ -9,6 +9,7 @@ import com.mycompany.sistemgajifx.model.KaryawanTetap;
 import com.mycompany.sistemgajifx.model.Tunjangan;
 import javafx.application.Application;
 import javafx.stage.Stage;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -45,10 +46,9 @@ public class MainFX extends Application {
 
     /**
      * Mengisi 10 data awal karyawan yang bervariasi (6 Karyawan Tetap dan 4 Freelance)
-     * lintas departemen, jabatan, masa kerja, tarif upah, dan rekam jam kerja harian.
+     * lengkap dengan tanggal masuk perusahaan yang menentukan siklus tanggal penggajian masing-masing.
      */
     private void inisialisasiData() {
-        // Variasi Jabatan
         Jabatan jabManagerIT = new Jabatan("Manager IT", 12000000);
         Jabatan jabSeniorDev = new Jabatan("Senior Backend Programmer", 8500000);
         Jabatan jabFrontend = new Jabatan("Frontend Developer", 6500000);
@@ -59,28 +59,28 @@ public class MainFX extends Application {
         Jabatan jabFreelanceUI = new Jabatan("Freelance UI/UX Designer", 0);
         Jabatan jabFreelanceContent = new Jabatan("Freelance Content Writer", 0);
 
-        // 6 Karyawan Tetap dengan masa kerja berbeda-beda (0 - 7 tahun)
-        listKaryawan.add(new KaryawanTetap("T-01", "Budi Santoso", jabManagerIT, new Tunjangan(7)));
-        listKaryawan.add(new KaryawanTetap("T-02", "Andi Pratama", jabStaffHRD, new Tunjangan(2)));
-        listKaryawan.add(new KaryawanTetap("T-03", "Citra Lestari", jabSeniorDev, new Tunjangan(4)));
-        listKaryawan.add(new KaryawanTetap("T-04", "Dimas Anggara", jabManagerHRD, new Tunjangan(6)));
-        listKaryawan.add(new KaryawanTetap("T-05", "Eka Putri", jabFinance, new Tunjangan(3)));
-        listKaryawan.add(new KaryawanTetap("T-06", "Fajar Nugroho", jabFrontend, new Tunjangan(0)));
+        // 6 Karyawan Tetap dengan variasi tanggal masuk perusahaan
+        listKaryawan.add(new KaryawanTetap("T-01", "Budi Santoso", jabManagerIT, new Tunjangan(7), LocalDate.of(2019, 5, 10)));
+        listKaryawan.add(new KaryawanTetap("T-02", "Andi Pratama", jabStaffHRD, new Tunjangan(2), LocalDate.of(2024, 3, 25)));
+        listKaryawan.add(new KaryawanTetap("T-03", "Citra Lestari", jabSeniorDev, new Tunjangan(4), LocalDate.of(2022, 8, 5)));
+        listKaryawan.add(new KaryawanTetap("T-04", "Dimas Anggara", jabManagerHRD, new Tunjangan(6), LocalDate.of(2020, 1, 15)));
+        listKaryawan.add(new KaryawanTetap("T-05", "Eka Putri", jabFinance, new Tunjangan(3), LocalDate.of(2023, 11, 28)));
+        listKaryawan.add(new KaryawanTetap("T-06", "Fajar Nugroho", jabFrontend, new Tunjangan(0), LocalDate.of(2026, 9, 2)));
 
-        // 4 Karyawan Freelance dengan tarif dan catatan jam kerja berbeda
-        Freelance f1 = new Freelance("F-01", "Siti Aminah", jabFreelanceProg, 120000);
+        // 4 Karyawan Freelance dengan variasi tanggal mulai kontrak dan catatan jam kerja
+        Freelance f1 = new Freelance("F-01", "Siti Aminah", jabFreelanceProg, 120000, LocalDate.of(2026, 6, 12));
         f1.tambahJamKerjaHarian(8);
         f1.tambahJamKerjaHarian(7);
 
-        Freelance f2 = new Freelance("F-02", "Gita Gutawa", jabFreelanceUI, 100000);
+        Freelance f2 = new Freelance("F-02", "Gita Gutawa", jabFreelanceUI, 100000, LocalDate.of(2026, 7, 20));
         f2.tambahJamKerjaHarian(6);
         f2.tambahJamKerjaHarian(8);
         f2.tambahJamKerjaHarian(5);
 
-        Freelance f3 = new Freelance("F-03", "Hendra Wijaya", jabFreelanceProg, 150000);
+        Freelance f3 = new Freelance("F-03", "Hendra Wijaya", jabFreelanceProg, 150000, LocalDate.of(2026, 10, 1));
         f3.tambahJamKerjaHarian(8);
 
-        Freelance f4 = new Freelance("F-04", "Indah Permata", jabFreelanceContent, 75000);
+        Freelance f4 = new Freelance("F-04", "Indah Permata", jabFreelanceContent, 75000, LocalDate.of(2026, 8, 18));
         f4.tambahJamKerjaHarian(4);
         f4.tambahJamKerjaHarian(6);
 

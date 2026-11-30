@@ -13,13 +13,12 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
-import javafx.scene.Cursor;
 
 /**
  * Class View yang merepresentasikan antarmuka pengguna untuk rincian (Slip Gaji).
  * Bertanggung jawab menampilkan laporan dekomposisi Take-Home Pay secara dinamis, 
- * melakukan parsing format mata uang (Currency Formatter), dan menangani skenario input 
- * data jam kerja temporer khusus Pegawai Freelance.
+ * menampilkan tanggal masuk perusahaan serta jadwal pembayaran gaji berikutnya,
+ * dan menangani skenario input data jam kerja temporer khusus Pegawai Freelance.
  */
 public class FrameDetailFX {
     
@@ -37,6 +36,9 @@ public class FrameDetailFX {
     
     /** Label penampil nama jabatan atau posisi karyawan. */
     private Label lblJabatanDetail;
+
+    /** Label penampil informasi tanggal masuk perusahaan dan jadwal pembayaran gaji berikutnya. */
+    private Label lblJadwalKerjaGaji;
     
     /** Label penampil rincian gaji pokok dasar jabatan. */
     private Label lblGajiPokok;
@@ -65,14 +67,13 @@ public class FrameDetailFX {
 
     /**
      * Merakit kerangka penyusun Slip Gaji yang meliputi Navigasi Kembali, Komponen Profil,
-     * Rincian Dasar Tunjangan, Highlight Penerimaan (Total), dan Action Buttons.
+     * Informasi Tanggal Masuk & Jadwal Gajian, Rincian Komponen Gaji, Highlight Penerimaan, dan Action Buttons.
      */
     private void buatTampilan() {
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color: #F1F5F9;"); 
         root.setPadding(new Insets(40));
 
-        // 1. Tombol Backward Routing
         Button btnKembali = new Button("<< Kembali ke Direktori");
         btnKembali.setFont(Font.font("Segoe UI", FontWeight.BOLD, 14));
         btnKembali.setStyle("-fx-background-color: transparent; -fx-text-fill: #4F46E5; -fx-cursor: hand; -fx-padding: 10 0;");
@@ -86,10 +87,9 @@ public class FrameDetailFX {
         topBox.setAlignment(Pos.CENTER_LEFT);
         root.setTop(topBox);
 
-        // 2. Kartu Rincian di Tengah (Center Card Form)
-        VBox card = new VBox(25);
+        VBox card = new VBox(22);
         card.setStyle("-fx-background-color: #FFFFFF; -fx-background-radius: 16; -fx-padding: 40;");
-        card.setMaxWidth(600);
+        card.setMaxWidth(620);
         card.setAlignment(Pos.TOP_LEFT);
 
         DropShadow shadow = new DropShadow(30, Color.rgb(0, 0, 0, 0.05));
@@ -104,10 +104,15 @@ public class FrameDetailFX {
         lblJabatanDetail.setFont(Font.font("Segoe UI", 16));
         lblJabatanDetail.setTextFill(Color.web("#64748B"));
 
-        VBox headerBox = new VBox(5, lblNamaDetail, lblJabatanDetail);
+        lblJadwalKerjaGaji = new Label();
+        lblJadwalKerjaGaji.setFont(Font.font("Segoe UI", FontWeight.SEMI_BOLD, 13.5));
+        lblJadwalKerjaGaji.setTextFill(Color.web("#0284C7"));
+        lblJadwalKerjaGaji.setStyle("-fx-background-color: #E0F2FE; -fx-padding: 8 14; -fx-background-radius: 8;");
+
+        VBox headerBox = new VBox(8, lblNamaDetail, lblJabatanDetail, lblJadwalKerjaGaji);
 
         Separator sep = new Separator();
-        sep.setStyle("-fx-padding: 10 0;");
+        sep.setStyle("-fx-padding: 6 0;");
 
         VBox detailsBox = new VBox(15);
         lblGajiPokok = new Label();
@@ -120,12 +125,11 @@ public class FrameDetailFX {
 
         detailsBox.getChildren().addAll(lblGajiPokok, lblInfoTambahan);
 
-        // Highlighting Penerimaan Akhir (Gaji Total)
         VBox totalBox = new VBox(8);
         totalBox.setStyle("-fx-background-color: #EEF2FF; -fx-background-radius: 12; -fx-padding: 25;");
         totalBox.setAlignment(Pos.CENTER_LEFT);
 
-        Label lblTotalText = new Label("Total Take-Home Pay");
+        Label lblTotalText = new Label("Total Take-Home Pay (Jadwal Cair: " + karyawan.getTanggalGajianFormatted() + ")");
         lblTotalText.setFont(Font.font("Segoe UI", FontWeight.SEMI_BOLD, 14));
         lblTotalText.setTextFill(Color.web("#4F46E5"));
 
@@ -135,7 +139,6 @@ public class FrameDetailFX {
 
         totalBox.getChildren().addAll(lblTotalText, lblTotalGaji);
 
-        // Opsi Aksi Khusus Pekerja Lepas (Freelance)
         btnInputJam = new Button("Input Jam Kerja Harian");
         btnInputJam.setFont(Font.font("Segoe UI", FontWeight.BOLD, 14));
         btnInputJam.setStyle("-fx-background-color: #4F46E5; -fx-text-fill: white; -fx-padding: 12 25; -fx-background-radius: 8; -fx-cursor: hand;");
@@ -155,7 +158,7 @@ public class FrameDetailFX {
         centerWrapper.setAlignment(Pos.CENTER);
         root.setCenter(centerWrapper);
 
-        this.scene = new Scene(root, 1100, 700);
+        this.scene = new Scene(root, 1220, 720);
     }
 
     /**
@@ -185,13 +188,13 @@ public class FrameDetailFX {
 
     /**
      * Memperbarui komponen visual teks di layar yang diambil langsung (real-time) 
-     * dari state objek memori (Model). 
-     * Memanfaatkan string formatter "%,.0f" untuk memanipulasi konversi ribuan standar Rupiah, 
-     * serta melakukan filter kondisi render tombol secara pintar (tersembunyi jika tipe data bukan Freelance).
+     * dari state objek memori (Model), termasuk tanggal masuk perusahaan dan jadwal gajian berikutnya.
      */
     private void perbaruiTeks() {
         lblNamaDetail.setText(karyawan.getNama());
         lblJabatanDetail.setText(karyawan.getJabatan().getNamaJabatan());
+        lblJadwalKerjaGaji.setText(String.format("Tanggal Masuk: %s   •   Jadwal Gajian Berikutnya: %s",
+                karyawan.getTanggalMasukFormatted(), karyawan.getTanggalGajianFormatted()));
         lblTotalGaji.setText(String.format("Rp%,.0f", karyawan.hitungGaji()).replace(',', '.'));
 
         if (karyawan instanceof KaryawanTetap) {

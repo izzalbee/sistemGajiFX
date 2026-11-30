@@ -3,9 +3,11 @@ package com.mycompany.sistemgajifx.view;
 import com.mycompany.sistemgajifx.model.*;
 import com.mycompany.sistemgajifx.controller.MainFX;
 
+import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.Optional;
 import javafx.beans.property.SimpleDoubleProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -26,9 +28,9 @@ import javafx.stage.Stage;
 
 /**
  * Class View yang mengurus pembangunan antarmuka visual (UI) utama aplikasi.
- * Dilengkapi dengan Dashboard KPI (statistik jumlah pegawai dan estimasi total gaji), 
- * pencarian real-time (FilteredList), pengurutan dinamis (SortedList), filter kategori, 
- * serta manajemen tambah dan hapus data pegawai.
+ * Dilengkapi dengan Dashboard KPI, pencarian real-time (FilteredList), 
+ * pengurutan dinamis (SortedList), tampilan tanggal masuk & jadwal gajian pegawai,
+ * serta formulir registrasi pegawai dengan pemilih tanggal (DatePicker).
  */
 public class FrameUtamaFX {
     
@@ -78,7 +80,7 @@ public class FrameUtamaFX {
         rootLayout.setStyle("-fx-background-color: " + COLOR_BG + ";");
         rootLayout.setLeft(buatSidebar());
         rootLayout.setCenter(buatHalamanDashboard());
-        this.scene = new Scene(rootLayout, 1150, 720);
+        this.scene = new Scene(rootLayout, 1220, 720);
     }
 
     /**
@@ -89,7 +91,7 @@ public class FrameUtamaFX {
      */
     private VBox buatSidebar() {
         VBox sidebar = new VBox(20);
-        sidebar.setPrefWidth(250);
+        sidebar.setPrefWidth(240);
         sidebar.setStyle("-fx-background-color: " + COLOR_SIDEBAR + "; -fx-padding: 30 20;");
         
         DropShadow shadow = new DropShadow(25, Color.rgb(0, 0, 0, 0.1));
@@ -241,8 +243,8 @@ public class FrameUtamaFX {
 
     /**
      * Membangun halaman Direktori Karyawan yang memuat kontrol pencarian real-time (FilteredList),
-     * filter status pegawai, pengurutan dinamis (SortedList), tabel direktori interaktif,
-     * serta tombol aksi tambah, hapus, dan lihat detail gaji.
+     * filter status pegawai, pengurutan dinamis (SortedList), tabel direktori lengkap beserta 
+     * tanggal masuk dan jadwal gajian, serta tombol aksi tambah, hapus, dan lihat detail gaji.
      * 
      * @return VBox yang berisi seluruh antarmuka pengelolaan direktori karyawan.
      */
@@ -258,7 +260,7 @@ public class FrameUtamaFX {
         Label lblJudul = new Label("Direktori Karyawan");
         lblJudul.setFont(Font.font("Segoe UI", FontWeight.BOLD, 28));
         lblJudul.setTextFill(Color.web(COLOR_TEXT_DARK));
-        Label lblSubJudul = new Label("Cari, urutkan, dan kelola data seluruh pegawai perusahaan.");
+        Label lblSubJudul = new Label("Cari, urutkan, dan pantau tanggal masuk serta jadwal penggajian pegawai.");
         lblSubJudul.setFont(Font.font("Segoe UI", 14));
         lblSubJudul.setTextFill(Color.web(COLOR_TEXT_MUTED));
         textHeader.getChildren().addAll(lblJudul, lblSubJudul);
@@ -281,8 +283,8 @@ public class FrameUtamaFX {
         controlBar.setEffect(barShadow);
 
         TextField txtSearch = new TextField();
-        txtSearch.setPromptText("Cari ID, Nama, Posisi, atau Departemen...");
-        txtSearch.setPrefWidth(320);
+        txtSearch.setPromptText("Cari ID, Nama, Posisi, atau Tanggal...");
+        txtSearch.setPrefWidth(300);
         txtSearch.setStyle("-fx-font-family: 'Segoe UI'; -fx-font-size: 13px; -fx-padding: 8 12; -fx-background-radius: 6; -fx-border-color: #CBD5E1; -fx-border-radius: 6;");
 
         ComboBox<String> cmbFilterTipe = new ComboBox<>();
@@ -297,7 +299,9 @@ public class FrameUtamaFX {
             "Nama (Z - A)",
             "Gaji Tertinggi",
             "Gaji Terendah",
-            "ID Pegawai (A - Z)"
+            "Tgl Masuk (Terlama)",
+            "Tgl Masuk (Terbaru)",
+            "Jadwal Gajian Terdekat"
         );
         cmbUrutkan.setValue("Urutkan: Default");
         cmbUrutkan.setStyle("-fx-font-family: 'Segoe UI'; -fx-font-size: 13px; -fx-background-radius: 6;");
@@ -322,7 +326,7 @@ public class FrameUtamaFX {
             "-fx-background-color: white;" +
             "-fx-border-color: transparent;" +
             "-fx-font-family: 'Segoe UI';" +
-            "-fx-font-size: 13.5px;" +
+            "-fx-font-size: 13px;" +
             "-fx-table-cell-border-color: transparent;" +
             "-fx-selection-bar: #EEF2FF;" +             
             "-fx-selection-bar-non-focused: #EEF2FF;" + 
@@ -332,23 +336,48 @@ public class FrameUtamaFX {
         tabel.setPlaceholder(new Label("Tidak ada data karyawan yang sesuai dengan pencarian."));
         
         TableColumn<Karyawan, String> colId = new TableColumn<>("ID");
-        colId.setMaxWidth(90);
+        colId.setMaxWidth(75);
         colId.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getId()));
 
         TableColumn<Karyawan, String> colNama = new TableColumn<>("Nama Lengkap");
         colNama.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getNama()));
 
-        TableColumn<Karyawan, String> colDept = new TableColumn<>("Departemen");
-        colDept.setCellValueFactory(data -> new SimpleStringProperty(deteksiDepartemen(data.getValue())));
-        
         TableColumn<Karyawan, String> colJabatan = new TableColumn<>("Posisi");
         colJabatan.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getJabatan().getNamaJabatan()));
 
         TableColumn<Karyawan, String> colTipe = new TableColumn<>("Status");
-        colTipe.setMaxWidth(120);
+        colTipe.setMaxWidth(95);
         colTipe.setCellValueFactory(data -> new SimpleStringProperty(
             data.getValue() instanceof KaryawanTetap ? "Tetap" : "Freelance"
         ));
+
+        TableColumn<Karyawan, LocalDate> colTglMasuk = new TableColumn<>("Tgl Masuk");
+        colTglMasuk.setCellValueFactory(data -> new SimpleObjectProperty<>(data.getValue().getTanggalMasuk()));
+        colTglMasuk.setCellFactory(col -> new TableCell<Karyawan, LocalDate>() {
+            @Override
+            protected void updateItem(LocalDate item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null || getTableRow() == null || getTableRow().getItem() == null) {
+                    setText(null);
+                } else {
+                    setText(getTableRow().getItem().getTanggalMasukFormatted());
+                }
+            }
+        });
+
+        TableColumn<Karyawan, LocalDate> colJadwalGaji = new TableColumn<>("Jadwal Gajian");
+        colJadwalGaji.setCellValueFactory(data -> new SimpleObjectProperty<>(data.getValue().getTanggalGajianBerikutnya()));
+        colJadwalGaji.setCellFactory(col -> new TableCell<Karyawan, LocalDate>() {
+            @Override
+            protected void updateItem(LocalDate item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null || getTableRow() == null || getTableRow().getItem() == null) {
+                    setText(null);
+                } else {
+                    setText(getTableRow().getItem().getTanggalGajianFormatted());
+                }
+            }
+        });
 
         TableColumn<Karyawan, Number> colGaji = new TableColumn<>("Total Gaji");
         colGaji.setCellValueFactory(data -> new SimpleDoubleProperty(data.getValue().hitungGaji()));
@@ -364,7 +393,7 @@ public class FrameUtamaFX {
             }
         });
 
-        tabel.getColumns().addAll(colId, colNama, colDept, colJabatan, colTipe, colGaji);
+        tabel.getColumns().addAll(colId, colNama, colJabatan, colTipe, colTglMasuk, colJadwalGaji, colGaji);
         
         tabel.setRowFactory(tv -> {
             TableRow<Karyawan> row = new TableRow<>();
@@ -407,7 +436,9 @@ public class FrameUtamaFX {
                 return karyawan.getId().toLowerCase().contains(keyword)
                     || karyawan.getNama().toLowerCase().contains(keyword)
                     || karyawan.getJabatan().getNamaJabatan().toLowerCase().contains(keyword)
-                    || deteksiDepartemen(karyawan).toLowerCase().contains(keyword);
+                    || deteksiDepartemen(karyawan).toLowerCase().contains(keyword)
+                    || karyawan.getTanggalMasukFormatted().toLowerCase().contains(keyword)
+                    || karyawan.getTanggalGajianFormatted().toLowerCase().contains(keyword);
             });
 
             lblInfoHasil.setText("Menampilkan " + sortedData.size() + " dari " + masterData.size() + " pegawai");
@@ -436,8 +467,14 @@ public class FrameUtamaFX {
                 case "Gaji Terendah":
                     sortedData.setComparator(Comparator.comparingDouble(Karyawan::hitungGaji));
                     break;
-                case "ID Pegawai (A - Z)":
-                    sortedData.setComparator(Comparator.comparing(Karyawan::getId, String.CASE_INSENSITIVE_ORDER));
+                case "Tgl Masuk (Terlama)":
+                    sortedData.setComparator(Comparator.comparing(Karyawan::getTanggalMasuk));
+                    break;
+                case "Tgl Masuk (Terbaru)":
+                    sortedData.setComparator(Comparator.comparing(Karyawan::getTanggalMasuk).reversed());
+                    break;
+                case "Jadwal Gajian Terdekat":
+                    sortedData.setComparator(Comparator.comparing(Karyawan::getTanggalGajianBerikutnya));
                     break;
                 default:
                     sortedData.setComparator(null);
@@ -505,8 +542,8 @@ public class FrameUtamaFX {
 
     /**
      * Membuka jendela dialog modal (Pop-up Window) untuk registrasi pegawai baru secara dinamis.
-     * Formulir menyesuaikan kolom isian berdasarkan tipe pegawai yang dipilih (Karyawan Tetap atau Freelance)
-     * dan langsung memperbarui daftar pencarian serta pengurutan pada tabel.
+     * Dilengkapi dengan kontrol DatePicker untuk memilih tanggal masuk perusahaan yang akan 
+     * menentukan tanggal pembayaran gaji setiap bulannya.
      * 
      * @param masterData   ObservableList utama yang menampung seluruh data karyawan pada tampilan tabel.
      * @param updateFilter Fungsi callback untuk memperbarui predikat filter dan indikator jumlah data.
@@ -516,7 +553,7 @@ public class FrameUtamaFX {
         stage.initModality(Modality.APPLICATION_MODAL); 
         stage.setTitle("Registrasi Pegawai Baru");
 
-        VBox layout = new VBox(20);
+        VBox layout = new VBox(16);
         layout.setPadding(new Insets(30));
         layout.setStyle("-fx-background-color: #FFFFFF;");
 
@@ -528,6 +565,14 @@ public class FrameUtamaFX {
         TextField txtNama = buatTextField("Nama Lengkap");
         TextField txtJabatan = buatTextField("Nama Jabatan (Contoh: IT Support)");
         
+        Label lblTglMasuk = new Label("Tanggal Masuk Perusahaan:");
+        lblTglMasuk.setFont(Font.font("Segoe UI", FontWeight.SEMI_BOLD, 13));
+        lblTglMasuk.setTextFill(Color.web(COLOR_TEXT_MUTED));
+
+        DatePicker dpTanggalMasuk = new DatePicker(LocalDate.now());
+        dpTanggalMasuk.setPrefWidth(350);
+        dpTanggalMasuk.setStyle("-fx-font-family: 'Segoe UI'; -fx-font-size: 14px;");
+
         ComboBox<String> cmbTipe = new ComboBox<>();
         cmbTipe.getItems().addAll("Karyawan Tetap", "Freelance");
         cmbTipe.setValue("Karyawan Tetap");
@@ -558,20 +603,21 @@ public class FrameUtamaFX {
                 String id = txtId.getText().trim();
                 String nama = txtNama.getText().trim();
                 String namaJab = txtJabatan.getText().trim();
+                LocalDate tglMasuk = dpTanggalMasuk.getValue();
                 double gapok = Double.parseDouble(txtGajiPokok.getText());
                 int nilaiSpesifik = Integer.parseInt(txtSpesifik.getText()); 
 
-                if(id.isEmpty() || nama.isEmpty() || namaJab.isEmpty()) {
-                    throw new IllegalArgumentException("Semua kolom teks harus diisi!");
+                if(id.isEmpty() || nama.isEmpty() || namaJab.isEmpty() || tglMasuk == null) {
+                    throw new IllegalArgumentException("Semua kolom termasuk Tanggal Masuk harus diisi!");
                 }
 
                 Jabatan jab = new Jabatan(namaJab, gapok);
                 Karyawan kBaru;
 
                 if(cmbTipe.getValue().equals("Freelance")) {
-                    kBaru = new Freelance(id, nama, jab, nilaiSpesifik);
+                    kBaru = new Freelance(id, nama, jab, nilaiSpesifik, tglMasuk);
                 } else {
-                    kBaru = new KaryawanTetap(id, nama, jab, new Tunjangan(nilaiSpesifik));
+                    kBaru = new KaryawanTetap(id, nama, jab, new Tunjangan(nilaiSpesifik), tglMasuk);
                 }
 
                 mainApp.tambahKaryawan(kBaru);
@@ -588,9 +634,10 @@ public class FrameUtamaFX {
             }
         });
 
-        layout.getChildren().addAll(lblJudul, txtId, txtNama, txtJabatan, cmbTipe, txtGajiPokok, txtSpesifik, btnSimpan);
+        VBox tglBox = new VBox(5, lblTglMasuk, dpTanggalMasuk);
+        layout.getChildren().addAll(lblJudul, txtId, txtNama, txtJabatan, tglBox, cmbTipe, txtGajiPokok, txtSpesifik, btnSimpan);
         
-        Scene s = new Scene(layout, 380, 520);
+        Scene s = new Scene(layout, 390, 580);
         stage.setScene(s);
         stage.showAndWait();
     }

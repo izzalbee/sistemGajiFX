@@ -1,8 +1,11 @@
 package com.mycompany.sistemgajifx.model;
 
+import java.time.LocalDate;
+
 /**
  * Class turunan (Subclass) yang merepresentasikan Pegawai Berstatus Tetap (Full-time).
- * Pewarisan dari class Karyawan ini mencakup penambahan struktur data Tunjangan khusus.
+ * Pewarisan dari class Karyawan ini mencakup penambahan struktur data Tunjangan khusus
+ * serta tanggal bergabung untuk menentukan siklus gajian bulanan.
  */
 public class KaryawanTetap extends Karyawan {
     
@@ -10,16 +13,16 @@ public class KaryawanTetap extends Karyawan {
     private Tunjangan tunjangan;
 
     /**
-     * Constructor untuk membentuk identitas Karyawan Tetap beserta komponen gajinya.
+     * Constructor untuk membentuk identitas Karyawan Tetap beserta komponen gaji dan tanggal masuknya.
      *
-     * @param id        ID identifikasi unik (misal: "T-01").
-     * @param nama      Nama lengkap pegawai.
-     * @param jabatan   Objek Jabatan yang merepresentasikan level posisi struktural.
-     * @param tunjangan Objek Tunjangan yang telah diinisialisasi masa kerjanya.
+     * @param id           ID identifikasi unik (misal: "T-01").
+     * @param nama         Nama lengkap pegawai.
+     * @param jabatan      Objek Jabatan yang merepresentasikan level posisi struktural.
+     * @param tunjangan    Objek Tunjangan yang telah diinisialisasi masa kerjanya.
+     * @param tanggalMasuk Tanggal resmi karyawan mulai bekerja di perusahaan.
      */
-    public KaryawanTetap(String id, String nama, Jabatan jabatan, Tunjangan tunjangan) {
-        // Pemanggilan constructor dari parent class (Karyawan)
-        super(id, nama, jabatan);
+    public KaryawanTetap(String id, String nama, Jabatan jabatan, Tunjangan tunjangan, LocalDate tanggalMasuk) {
+        super(id, nama, jabatan, tanggalMasuk);
         this.tunjangan = tunjangan;
     }
 
