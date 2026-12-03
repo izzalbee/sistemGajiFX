@@ -200,6 +200,7 @@ public class FrameUtamaFX {
         VBox card = new VBox(12);
         card.setAlignment(Pos.CENTER_LEFT);
         card.setPrefWidth(lebar);
+        card.setMaxWidth(lebar);
         card.setPrefHeight(140);
         
         String gradientStyle = String.format("-fx-background-color: linear-gradient(to bottom right, %s, %s); -fx-background-radius: 16; -fx-padding: 25;", colorStart, colorEnd);
