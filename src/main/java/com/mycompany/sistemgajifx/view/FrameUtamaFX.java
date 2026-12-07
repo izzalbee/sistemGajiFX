@@ -32,8 +32,8 @@ import javafx.stage.Stage;
 
 /**
  * Class View utama aplikasi JavaFX yang menyediakan 4 modul navigasi dengan indikator halaman aktif:
- * 1. Dashboard (KPI Perusahaan & Rekap Anggaran per Departemen)
- * 2. Employee (Direktori CRUD dengan Search, Filter, & Sorting)
+ * 1. Dashboard (KPI Perusahaan dan Rekap Anggaran per Departemen)
+ * 2. Employee (Direktori CRUD dengan Search, Filter, dan Sorting)
  * 3. History (Log Riwayat Pembayaran Gaji)
  * 4. Riwayat Karyawan (Log Riwayat Karyawan Berhenti / Pensiun)
  */
