@@ -72,4 +72,12 @@ public class Perusahaan {
         }
         System.out.printf("TOTAL PENGELUARAN PERUSAHAAN: Rp%.0f\n", hitungTotalGajiPerusahaan());
     }
+
+    /**
+     * Mengambil daftar seluruh departemen yang terdaftar di perusahaan.
+     * @return List objek Departemen.
+     */
+    public List<Departemen> getDaftarDepartemen() {
+        return daftarDepartemen;
+    }
 }

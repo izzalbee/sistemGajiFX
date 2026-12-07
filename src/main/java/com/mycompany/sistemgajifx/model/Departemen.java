@@ -72,4 +72,20 @@ public class Departemen {
             System.out.println("   - " + k.toString());
         }
     }
+
+    /**
+     * Menghapus pegawai dari daftar departemen saat pindah divisi atau berhenti bekerja.
+     * @param k Objek Karyawan yang akan dihapus dari departemen.
+     */
+    public void hapusKaryawan(Karyawan k) {
+        daftarKaryawan.remove(k);
+    }
+
+    /**
+     * Mengambil daftar seluruh karyawan di departemen ini.
+     * @return List objek Karyawan.
+     */
+    public List<Karyawan> getDaftarKaryawan() {
+        return daftarKaryawan;
+    }
 }

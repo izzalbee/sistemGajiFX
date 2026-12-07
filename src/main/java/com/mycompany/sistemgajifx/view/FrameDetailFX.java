@@ -3,6 +3,13 @@ package com.mycompany.sistemgajifx.view;
 import com.mycompany.sistemgajifx.model.*;
 import com.mycompany.sistemgajifx.controller.MainFX;
 
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 import java.util.Optional;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -13,213 +20,342 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import javafx.stage.FileChooser;
 
 /**
- * Class View yang merepresentasikan antarmuka pengguna untuk rincian (Slip Gaji).
- * Bertanggung jawab menampilkan laporan dekomposisi Take-Home Pay secara dinamis, 
- * menampilkan tanggal masuk perusahaan serta jadwal pembayaran gaji berikutnya,
- * dan menangani skenario input data jam kerja temporer khusus Pegawai Freelance.
+ * Class View sekunder yang menampilkan Slip Gaji digital dan rincian perhitungan
+ * untuk karyawan yang dipilih.
  */
 public class FrameDetailFX {
-    
-    /** Layar kanvas utuh untuk frame detail. */
+
     private Scene scene;
-    
-    /** Referensi objek delegasi pengendali (Router). */
     private MainFX mainApp;
-    
-    /** Data pegawai spesifik yang informasinya sedang dirender. */
     private Karyawan karyawan;
 
-    /** Label penampil nama lengkap karyawan pada header kartu rincian. */
-    private Label lblNamaDetail;
-    
-    /** Label penampil nama jabatan atau posisi karyawan. */
-    private Label lblJabatanDetail;
+    private final String COLOR_BG = "#F1F5F9";
+    private final String COLOR_PRIMARY = "#4F46E5";
+    private final String COLOR_TEXT_DARK = "#0F172A";
+    private final String COLOR_TEXT_MUTED = "#64748B";
 
-    /** Label penampil informasi tanggal masuk perusahaan dan jadwal pembayaran gaji berikutnya. */
-    private Label lblJadwalKerjaGaji;
-    
-    /** Label penampil rincian gaji pokok dasar jabatan. */
-    private Label lblGajiPokok;
-    
-    /** Label penampil informasi spesifik sesuai tipe pegawai (tunjangan atau tarif & total jam kerja). */
-    private Label lblInfoTambahan;
-    
-    /** Label penampil total akhir gaji bersih (Take-Home Pay) yang diterima karyawan. */
-    private Label lblTotalGaji;
-    
-    /** Tombol aksi khusus untuk menambahkan rekam jam kerja harian bagi pegawai Freelance. */
-    private Button btnInputJam;
-
-    /**
-     * Constructor untuk pembentukan Frame Slip Gaji (Rincian).
-     *
-     * @param mainApp  Objek referensi navigasi dari Main Controller.
-     * @param karyawan Objek data entitas yang dipilih pengguna melalui Tabel Direktori.
-     */
     public FrameDetailFX(MainFX mainApp, Karyawan karyawan) {
         this.mainApp = mainApp;
         this.karyawan = karyawan;
-        buatTampilan();
-        perbaruiTeks();
+        buatTampilanDetail();
     }
 
-    /**
-     * Merakit kerangka penyusun Slip Gaji yang meliputi Navigasi Kembali, Komponen Profil,
-     * Informasi Tanggal Masuk & Jadwal Gajian, Rincian Komponen Gaji, Highlight Penerimaan, dan Action Buttons.
-     */
-    private void buatTampilan() {
+    private void buatTampilanDetail() {
         BorderPane root = new BorderPane();
-        root.setStyle("-fx-background-color: #F1F5F9;"); 
-        root.setPadding(new Insets(40));
+        root.setStyle("-fx-background-color: " + COLOR_BG + ";");
 
         Button btnKembali = new Button("<< Kembali ke Direktori");
-        btnKembali.setFont(Font.font("Segoe UI", FontWeight.BOLD, 14));
-        btnKembali.setStyle("-fx-background-color: transparent; -fx-text-fill: #4F46E5; -fx-cursor: hand; -fx-padding: 10 0;");
-        
-        btnKembali.setOnMouseEntered(e -> btnKembali.setStyle("-fx-background-color: transparent; -fx-text-fill: #312E81; -fx-cursor: hand; -fx-padding: 10 0;"));
-        btnKembali.setOnMouseExited(e -> btnKembali.setStyle("-fx-background-color: transparent; -fx-text-fill: #4F46E5; -fx-cursor: hand; -fx-padding: 10 0;"));
-        
+        btnKembali.setStyle("-fx-background-color: transparent; -fx-text-fill: " + COLOR_PRIMARY + "; -fx-font-weight: bold; -fx-font-size: 14px; -fx-cursor: hand;");
         btnKembali.setOnAction(e -> mainApp.bukaFrameUtama());
 
-        HBox topBox = new HBox(btnKembali);
-        topBox.setAlignment(Pos.CENTER_LEFT);
-        root.setTop(topBox);
+        HBox topBar = new HBox(btnKembali);
+        topBar.setPadding(new Insets(24, 40, 10, 40));
+        root.setTop(topBar);
 
-        VBox card = new VBox(22);
-        card.setStyle("-fx-background-color: #FFFFFF; -fx-background-radius: 16; -fx-padding: 40;");
-        card.setMaxWidth(620);
-        card.setAlignment(Pos.TOP_LEFT);
+        VBox card = new VBox(18);
+        card.setMaxWidth(660);
+        card.setMaxHeight(Region.USE_PREF_SIZE);
+        card.setStyle("-fx-background-color: white; -fx-background-radius: 18; -fx-padding: 32 36;");
+        card.setEffect(new DropShadow(22, Color.rgb(0, 0, 0, 0.06)));
 
-        DropShadow shadow = new DropShadow(30, Color.rgb(0, 0, 0, 0.05));
-        shadow.setOffsetY(10);
-        card.setEffect(shadow);
+        VBox headerInfo = new VBox(6);
+        Label lblNama = new Label(karyawan.getNama());
+        lblNama.setFont(Font.font("Segoe UI", FontWeight.BOLD, 30));
+        lblNama.setTextFill(Color.web(COLOR_TEXT_DARK));
 
-        lblNamaDetail = new Label();
-        lblNamaDetail.setFont(Font.font("Segoe UI", FontWeight.BOLD, 32));
-        lblNamaDetail.setTextFill(Color.web("#0F172A"));
+        String namaDept = karyawan.getDepartemen() != null ? karyawan.getDepartemen().getNamaDepartemen() : "-";
+        Label lblSub = new Label(karyawan.getJabatan().getNamaJabatan() + "  •  Departemen " + namaDept);
+        lblSub.setFont(Font.font("Segoe UI", FontWeight.SEMI_BOLD, 15));
+        lblSub.setTextFill(Color.web(COLOR_TEXT_MUTED));
 
-        lblJabatanDetail = new Label();
-        lblJabatanDetail.setFont(Font.font("Segoe UI", 16));
-        lblJabatanDetail.setTextFill(Color.web("#64748B"));
+        Label lblBadgeTgl = new Label("Tanggal Masuk: " + karyawan.getTanggalMasukFormatted() + "  •  Masa Kerja: " + karyawan.getMasaKerja() + " Tahun");
+        lblBadgeTgl.setStyle("-fx-background-color: #E0F2FE; -fx-text-fill: #0369A1; -fx-font-weight: 600; -fx-font-size: 13px; -fx-padding: 7 14; -fx-background-radius: 8;");
+        VBox.setMargin(lblBadgeTgl, new Insets(4, 0, 0, 0));
 
-        lblJadwalKerjaGaji = new Label();
-        lblJadwalKerjaGaji.setFont(Font.font("Segoe UI", FontWeight.SEMI_BOLD, 13.5));
-        lblJadwalKerjaGaji.setTextFill(Color.web("#0284C7"));
-        lblJadwalKerjaGaji.setStyle("-fx-background-color: #E0F2FE; -fx-padding: 8 14; -fx-background-radius: 8;");
-
-        VBox headerBox = new VBox(8, lblNamaDetail, lblJabatanDetail, lblJadwalKerjaGaji);
+        headerInfo.getChildren().addAll(lblNama, lblSub, lblBadgeTgl);
 
         Separator sep = new Separator();
-        sep.setStyle("-fx-padding: 6 0;");
 
-        VBox detailsBox = new VBox(15);
-        lblGajiPokok = new Label();
-        lblGajiPokok.setFont(Font.font("Segoe UI", 15));
-        lblGajiPokok.setTextFill(Color.web("#334155"));
-        
-        lblInfoTambahan = new Label();
-        lblInfoTambahan.setFont(Font.font("Segoe UI", 15));
-        lblInfoTambahan.setTextFill(Color.web("#334155"));
+        VBox totalBox = new VBox(4);
+        totalBox.setStyle("-fx-background-color: #EEF2FF; -fx-background-radius: 12; -fx-padding: 18 24;");
 
-        detailsBox.getChildren().addAll(lblGajiPokok, lblInfoTambahan);
+        Label lblTotalTitle = new Label("Total Gaji:");
+        lblTotalTitle.setFont(Font.font("Segoe UI", FontWeight.SEMI_BOLD, 14));
+        lblTotalTitle.setTextFill(Color.web(COLOR_PRIMARY));
 
-        VBox totalBox = new VBox(8);
-        totalBox.setStyle("-fx-background-color: #EEF2FF; -fx-background-radius: 12; -fx-padding: 25;");
-        totalBox.setAlignment(Pos.CENTER_LEFT);
+        Label lblTotalNominal = new Label(formatRupiah(karyawan.hitungGaji()));
+        lblTotalNominal.setFont(Font.font("Segoe UI", FontWeight.BOLD, 34));
+        lblTotalNominal.setTextFill(Color.web(COLOR_PRIMARY));
 
-        Label lblTotalText = new Label("Total Take-Home Pay (Jadwal Cair: " + karyawan.getTanggalGajianFormatted() + ")");
-        lblTotalText.setFont(Font.font("Segoe UI", FontWeight.SEMI_BOLD, 14));
-        lblTotalText.setTextFill(Color.web("#4F46E5"));
+        totalBox.getChildren().addAll(lblTotalTitle, lblTotalNominal);
 
-        lblTotalGaji = new Label();
-        lblTotalGaji.setFont(Font.font("Segoe UI", FontWeight.BOLD, 42));
-        lblTotalGaji.setTextFill(Color.web("#4F46E5"));
+        Button btnExport = new Button("Export Slip (.txt)");
+        btnExport.setStyle("-fx-background-color: #0EA5E9; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 13.5px; -fx-padding: 12 22; -fx-background-radius: 9; -fx-cursor: hand;");
 
-        totalBox.getChildren().addAll(lblTotalText, lblTotalGaji);
+        Button btnBayar = new Button("Bayarkan");
+        String styleBtnBayarAktif = "-fx-background-color: #10B981; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 13.5px; -fx-padding: 12 26; -fx-background-radius: 9; -fx-cursor: hand;";
+        String styleBtnBayarNonaktif = "-fx-background-color: #94A3B8; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 13.5px; -fx-padding: 12 22; -fx-background-radius: 9;";
+        btnBayar.setStyle(styleBtnBayarAktif);
 
-        btnInputJam = new Button("Input Jam Kerja Harian");
-        btnInputJam.setFont(Font.font("Segoe UI", FontWeight.BOLD, 14));
-        btnInputJam.setStyle("-fx-background-color: #4F46E5; -fx-text-fill: white; -fx-padding: 12 25; -fx-background-radius: 8; -fx-cursor: hand;");
-        
-        btnInputJam.setOnMouseEntered(e -> btnInputJam.setStyle("-fx-background-color: #4338CA; -fx-text-fill: white; -fx-padding: 12 25; -fx-background-radius: 8; -fx-cursor: hand;"));
-        btnInputJam.setOnMouseExited(e -> btnInputJam.setStyle("-fx-background-color: #4F46E5; -fx-text-fill: white; -fx-padding: 12 25; -fx-background-radius: 8; -fx-cursor: hand;"));
-        
-        btnInputJam.setOnAction(e -> handleInputJam());
+        YearMonth periodeSekarang = YearMonth.now();
+        boolean sudahDibayarBulanIni = mainApp.sudahDibayarPeriodeIni(karyawan, periodeSekarang);
 
-        HBox actionBox = new HBox(btnInputJam);
-        actionBox.setAlignment(Pos.CENTER_RIGHT);
-        actionBox.setPadding(new Insets(10, 0, 0, 0));
-
-        card.getChildren().addAll(headerBox, sep, detailsBox, totalBox, actionBox);
-        
-        VBox centerWrapper = new VBox(card);
-        centerWrapper.setAlignment(Pos.CENTER);
-        root.setCenter(centerWrapper);
-
-        this.scene = new Scene(root, 1220, 720);
-    }
-
-    /**
-     * Menangani intervensi event klik ketika user bermaksud menambahkan rekam jam kerja.
-     * Menginisiasi dialog teks input standar (Pop-up bawaan OS), melakukan konversi angka,
-     * menyuntikkan (inject) kalkulasi jam terbaru ke entitas Model (Freelance), dan merefresh visualisasi data.
-     */
-    private void handleInputJam() {
-        if (karyawan instanceof Freelance) {
-            TextInputDialog dialog = new TextInputDialog();
-            dialog.setTitle("Input Jam Kerja");
-            dialog.setHeaderText("Masukkan jam kerja harian tambahan untuk " + karyawan.getNama());
-            
-            Optional<String> result = dialog.showAndWait();
-            result.ifPresent(jamStr -> {
-                try {
-                    int jam = Integer.parseInt(jamStr);
-                    ((Freelance) karyawan).tambahJamKerjaHarian(jam);
-                    perbaruiTeks(); 
-                } catch (NumberFormatException ex) {
-                    Alert alert = new Alert(Alert.AlertType.ERROR, "Input harus berupa angka bulat!");
-                    alert.show();
-                }
-            });
+        if (sudahDibayarBulanIni) {
+            btnBayar.setText("Sudah Dibayar");
+            btnBayar.setDisable(true);
+            btnBayar.setStyle(styleBtnBayarNonaktif);
         }
-    }
 
-    /**
-     * Memperbarui komponen visual teks di layar yang diambil langsung (real-time) 
-     * dari state objek memori (Model), termasuk tanggal masuk perusahaan dan jadwal gajian berikutnya.
-     */
-    private void perbaruiTeks() {
-        lblNamaDetail.setText(karyawan.getNama());
-        lblJabatanDetail.setText(karyawan.getJabatan().getNamaJabatan());
-        lblJadwalKerjaGaji.setText(String.format("Tanggal Masuk: %s   •   Jadwal Gajian Berikutnya: %s",
-                karyawan.getTanggalMasukFormatted(), karyawan.getTanggalGajianFormatted()));
-        lblTotalGaji.setText(String.format("Rp%,.0f", karyawan.hitungGaji()).replace(',', '.'));
+        VBox rincianBox = new VBox(10);
+        final Label[] lblInfoFreelanceRef = new Label[1];
 
         if (karyawan instanceof KaryawanTetap) {
             KaryawanTetap kt = (KaryawanTetap) karyawan;
-            lblGajiPokok.setText(String.format("Gaji Pokok Jabatan: Rp%,.0f", kt.getGajiPokok()).replace(',', '.'));
-            lblInfoTambahan.setText(String.format("Tunjangan Masa Kerja (%d Tahun): Rp%,.0f", kt.getTunjangan().getMasaKerja(), kt.getTunjangan().hitungNominal()).replace(',', '.'));
-            
-            btnInputJam.setVisible(false); 
-            btnInputJam.setManaged(false); 
-            
+            double tunjangan = Math.max(0, kt.hitungGaji() - kt.getGajiPokok());
+
+            Label l1 = new Label("Gaji Pokok Jabatan: " + formatRupiah(kt.getGajiPokok()));
+            l1.setFont(Font.font("Segoe UI", 15));
+            l1.setTextFill(Color.web(COLOR_TEXT_DARK));
+
+            Label l2 = new Label("Tunjangan Masa Kerja (" + kt.getMasaKerja() + " Tahun): " + formatRupiah(tunjangan));
+            l2.setFont(Font.font("Segoe UI", 15));
+            l2.setTextFill(Color.web(COLOR_TEXT_DARK));
+
+            rincianBox.getChildren().addAll(l1, l2);
         } else if (karyawan instanceof Freelance) {
-            Freelance fr = (Freelance) karyawan;
-            lblGajiPokok.setText("Gaji Pokok: Rp0 (Sistem Tarif Per Jam)");
-            lblInfoTambahan.setText(String.format("Tarif Upah: Rp%,.0f / Jam   |   Total Terkumpul: %d Jam", fr.getTarifPerJam(), fr.getTotalJamBulanan()).replace(',', '.'));
-            
-            btnInputJam.setVisible(true); 
-            btnInputJam.setManaged(true);
+            Freelance fl = (Freelance) karyawan;
+            double tarif = fl.getTarifPerJam();
+
+            Label l1 = new Label("Status Pegawai: Freelance / Kontrak Per Jam");
+            l1.setFont(Font.font("Segoe UI", 15));
+            l1.setTextFill(Color.web(COLOR_TEXT_DARK));
+
+            Label l2 = new Label("Tarif Upah Per Jam: " + formatRupiah(tarif) + "  •  Total Jam Kerja: " + fl.getTotalJamBulanan() + " Jam (" + fl.getDaftarJamKerja().size() + " Hari)");
+            l2.setFont(Font.font("Segoe UI", 15));
+            l2.setTextFill(Color.web(COLOR_TEXT_DARK));
+            lblInfoFreelanceRef[0] = l2;
+
+            if (!sudahDibayarBulanIni && fl.hitungGaji() <= 0) {
+                btnBayar.setDisable(true);
+                btnBayar.setStyle(styleBtnBayarNonaktif);
+            }
+
+            DatePicker dpTanggalKerja = new DatePicker(LocalDate.now());
+            dpTanggalKerja.setPrefWidth(165);
+            dpTanggalKerja.setStyle("-fx-font-family: 'Segoe UI'; -fx-font-size: 13.5px;");
+
+            TextField txtTambahJam = new TextField();
+            txtTambahJam.setPromptText("Jam (1-24)");
+            txtTambahJam.setPrefWidth(130);
+            txtTambahJam.setStyle("-fx-font-family: 'Segoe UI'; -fx-font-size: 13.5px; -fx-padding: 8 12; -fx-background-radius: 8; -fx-border-color: #CBD5E1; -fx-border-radius: 8;");
+
+            Button btnTambahJam = new Button("+ Tambah Jam Kerja");
+            btnTambahJam.setStyle("-fx-background-color: " + COLOR_PRIMARY + "; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 13.5px; -fx-padding: 9 18; -fx-background-radius: 8; -fx-cursor: hand;");
+
+            btnTambahJam.setOnAction(e -> {
+                try {
+                    LocalDate tglKerja = dpTanggalKerja.getValue();
+                    int jamBaru = Integer.parseInt(txtTambahJam.getText().trim());
+                    fl.tambahJamKerjaHarian(tglKerja, jamBaru);
+
+                    l2.setText("Tarif Upah Per Jam: " + formatRupiah(tarif) + "  •  Total Jam Kerja: " + fl.getTotalJamBulanan() + " Jam (" + fl.getDaftarJamKerja().size() + " Hari)");
+                    lblTotalNominal.setText(formatRupiah(fl.hitungGaji()));
+                    txtTambahJam.clear();
+
+                    if (mainApp.sudahDibayarPeriodeIni(karyawan, YearMonth.now())) {
+                        btnBayar.setText("Sudah Dibayar");
+                        btnBayar.setDisable(true);
+                        btnBayar.setStyle(styleBtnBayarNonaktif);
+                    } else if (fl.hitungGaji() > 0) {
+                        btnBayar.setText("Bayarkan");
+                        btnBayar.setDisable(false);
+                        btnBayar.setStyle(styleBtnBayarAktif);
+                    }
+                } catch (NumberFormatException ex) {
+                    new Alert(Alert.AlertType.ERROR, "Masukkan angka jam kerja yang valid (1 - 24)!").show();
+                } catch (IllegalArgumentException ex) {
+                    Alert err = new Alert(Alert.AlertType.ERROR, ex.getMessage());
+                    err.getDialogPane().setMinWidth(440);
+                    err.getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
+                    err.show();
+                }
+            });
+
+            HBox boxInputJam = new HBox(10, dpTanggalKerja, txtTambahJam, btnTambahJam);
+            boxInputJam.setAlignment(Pos.CENTER_LEFT);
+            VBox.setMargin(boxInputJam, new Insets(4, 0, 0, 0));
+
+            rincianBox.getChildren().addAll(l1, l2, boxInputJam);
+        }
+
+        btnExport.setOnAction(e -> exportSlipTxt());
+
+        btnBayar.setOnAction(e -> {
+            LocalDate hariIni = LocalDate.now();
+            YearMonth periode = YearMonth.from(hariIni);
+
+            if (mainApp.sudahDibayarPeriodeIni(karyawan, periode)) {
+                new Alert(Alert.AlertType.WARNING, "Gaji bulan ini sudah dibayarkan untuk " + karyawan.getNama() + ".").show();
+                return;
+            }
+
+            if (karyawan instanceof Freelance && karyawan.hitungGaji() <= 0) {
+                new Alert(Alert.AlertType.WARNING, "Total gaji freelance masih Rp0. Silakan tambahkan jam kerja terlebih dahulu.").show();
+                return;
+            }
+
+            boolean terlambat = hariIni.getDayOfMonth() != Karyawan.TANGGAL_GAJIAN_BULANAN;
+            String infoWaktu = terlambat
+                    ? "PERHATIAN: Hari ini tanggal " + hariIni.getDayOfMonth() + " (bukan tanggal 1).\nTransaksi akan dicatat dengan keterangan TERLAMBAT BAYAR."
+                    : "Pencairan tepat waktu pada tanggal 1 awal bulan.";
+
+            Alert konfirmasi = new Alert(Alert.AlertType.CONFIRMATION);
+            konfirmasi.setTitle("Konfirmasi Pembayaran Gaji");
+            konfirmasi.setHeaderText("Cairkan gaji " + karyawan.getNama() + " sebesar " + formatRupiah(karyawan.hitungGaji()) + "?");
+
+            Label lblPesanPopUp = new Label(infoWaktu);
+            lblPesanPopUp.setWrapText(true);
+            lblPesanPopUp.setPrefWidth(480);
+            lblPesanPopUp.setMinHeight(Region.USE_PREF_SIZE);
+            lblPesanPopUp.setStyle("-fx-font-family: 'Segoe UI'; -fx-font-size: 13.5px; -fx-text-fill: #1E293B; -fx-padding: 8 0;");
+
+            konfirmasi.getDialogPane().setContent(lblPesanPopUp);
+            konfirmasi.getDialogPane().setMinWidth(540);
+            konfirmasi.getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
+
+            Optional<ButtonType> hasil = konfirmasi.showAndWait();
+            if (hasil.isPresent() && hasil.get() == ButtonType.OK) {
+                try {
+                    RiwayatGaji log = mainApp.catatPembayaranGaji(karyawan, periode, hariIni);
+
+                    if (karyawan instanceof Freelance) {
+                        Freelance fl = (Freelance) karyawan;
+                        fl.resetJamKerja();
+                        if (lblInfoFreelanceRef[0] != null) {
+                            lblInfoFreelanceRef[0].setText("Tarif Upah Per Jam: " + formatRupiah(fl.getTarifPerJam()) + "  •  Total Jam Kerja: 0 Jam (0 Hari)");
+                        }
+                        lblTotalNominal.setText(formatRupiah(0));
+                    }
+
+                    btnBayar.setText("Sudah Dibayar");
+                    btnBayar.setDisable(true);
+                    btnBayar.setStyle(styleBtnBayarNonaktif);
+
+                    Alert sukses = new Alert(Alert.AlertType.INFORMATION);
+                    sukses.setTitle("Pembayaran Berhasil Dicatat");
+                    sukses.setHeaderText("No. Transaksi: " + log.getIdTransaksi());
+                    sukses.setContentText("Status Pencairan: " + log.getCatatan());
+                    sukses.getDialogPane().setMinWidth(460);
+                    sukses.getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
+                    sukses.show();
+                } catch (IllegalStateException ex) {
+                    new Alert(Alert.AlertType.ERROR, ex.getMessage()).show();
+                }
+            }
+        });
+
+        HBox actionBox = new HBox(12, btnExport, btnBayar);
+        actionBox.setAlignment(Pos.CENTER_RIGHT);
+
+        card.getChildren().addAll(headerInfo, sep, rincianBox, totalBox, actionBox);
+
+        StackPane centerPane = new StackPane(card);
+        centerPane.setAlignment(Pos.TOP_CENTER);
+        centerPane.setPadding(new Insets(25, 40, 40, 40));
+        root.setCenter(centerPane);
+
+        this.scene = new Scene(root, 1320, 780);
+    }
+
+    private void exportSlipTxt() {
+        FileChooser fc = new FileChooser();
+        fc.setTitle("Simpan Slip Gaji");
+        fc.setInitialFileName("SlipGaji_" + karyawan.getId() + "_" + karyawan.getNama().replace(" ", "_") + ".txt");
+        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("Text Files (*.txt)", "*.txt"));
+        File file = fc.showSaveDialog(scene.getWindow());
+        if (file != null) {
+            try (FileWriter fw = new FileWriter(file)) {
+                String namaDept = karyawan.getDepartemen() != null ? karyawan.getDepartemen().getNamaDepartemen() : "-";
+                DateTimeFormatter fmtTanggal = DateTimeFormatter.ofPattern("dd MMMM yyyy", Locale.forLanguageTag("id-ID"));
+                DateTimeFormatter fmtPeriode = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.forLanguageTag("id-ID"));
+                YearMonth periodeSekarang = YearMonth.now();
+                String tanggalSlipDibuat = LocalDate.now().format(fmtTanggal);
+
+                fw.write("====================================================\n");
+                fw.write("SLIP GAJI KARYAWAN - " + mainApp.getPerusahaan().getNamaPerusahaan().toUpperCase() + "\n");
+                fw.write("====================================================\n");
+                fw.write("Tanggal Slip Dibuat : " + tanggalSlipDibuat + "\n");
+                fw.write("Periode Gaji        : " + periodeSekarang.format(fmtPeriode) + "\n");
+                fw.write("ID Pegawai          : " + karyawan.getId() + "\n");
+                fw.write("Nama Lengkap        : " + karyawan.getNama() + "\n");
+                fw.write("Departemen          : " + namaDept + "\n");
+                fw.write("Jabatan             : " + karyawan.getJabatan().getNamaJabatan() + "\n");
+                fw.write("Tanggal Masuk       : " + karyawan.getTanggalMasukFormatted() + " (" + karyawan.getMasaKerja() + " Tahun)\n");
+                fw.write("----------------------------------------------------\n");
+                fw.write("RINCIAN PENDAPATAN:\n");
+
+                double totalGajiSlip = karyawan.hitungGaji();
+                String statusPembayaran = "Belum Dibayarkan";
+
+                if (karyawan instanceof KaryawanTetap) {
+                    KaryawanTetap kt = (KaryawanTetap) karyawan;
+                    double tunjangan = Math.max(0, kt.hitungGaji() - kt.getGajiPokok());
+                    fw.write("Status Pegawai      : Karyawan Tetap\n");
+                    fw.write("Gaji Pokok Jabatan  : " + formatRupiah(kt.getGajiPokok()) + "\n");
+                    fw.write("Tunjangan Masa Kerja: " + formatRupiah(tunjangan) + " (" + kt.getMasaKerja() + " Tahun)\n");
+                    if (mainApp.sudahDibayarPeriodeIni(karyawan, periodeSekarang)) {
+                        statusPembayaran = "Sudah Dibayarkan";
+                    }
+                } else if (karyawan instanceof Freelance) {
+                    Freelance fl = (Freelance) karyawan;
+                    double tarif = fl.getTarifPerJam();
+
+                    // Cek apakah gaji bulan ini sudah dibayarkan; jika sudah, ambil nominal dari RiwayatGaji
+                    RiwayatGaji riwayatBulanIni = cariRiwayatGajiBulanIni(fl.getId(), periodeSekarang);
+                    if (riwayatBulanIni != null) {
+                        totalGajiSlip = riwayatBulanIni.getNominalDibayar();
+                        statusPembayaran = "Sudah Dibayarkan (" + riwayatBulanIni.getTanggalBayarFormatted() + ")";
+                        int jamTerbayar = (tarif > 0) ? (int) Math.round(totalGajiSlip / tarif) : 0;
+
+                        fw.write("Status Pegawai      : Freelance / Kontrak Per Jam\n");
+                        fw.write("Tarif Upah Per Jam  : " + formatRupiah(tarif) + "\n");
+                        fw.write("Total Jam Kerja     : " + jamTerbayar + " Jam\n");
+                    } else {
+                        fw.write("Status Pegawai      : Freelance / Kontrak Per Jam\n");
+                        fw.write("Tarif Upah Per Jam  : " + formatRupiah(tarif) + "\n");
+                        fw.write("Total Jam Kerja     : " + fl.getTotalJamBulanan() + " Jam (" + fl.getDaftarJamKerja().size() + " Hari)\n");
+                    }
+                }
+
+                fw.write("Status Pencairan    : " + statusPembayaran + "\n");
+                fw.write("----------------------------------------------------\n");
+                fw.write("Total Gaji          : " + formatRupiah(totalGajiSlip) + "\n");
+                fw.write("====================================================\n");
+
+                new Alert(Alert.AlertType.INFORMATION, "Slip gaji berhasil disimpan!").show();
+            } catch (IOException ex) {
+                new Alert(Alert.AlertType.ERROR, "Gagal menyimpan file: " + ex.getMessage()).show();
+            }
         }
     }
 
-    /**
-     * Mengekspos kanvas (Scene) dari kelas rincian ini.
-     * 
-     * @return Scene yang sudah dilengkapi komponen UI.
-     */
+    private RiwayatGaji cariRiwayatGajiBulanIni(String idKaryawan, YearMonth periode) {
+        String periodeTarget = periode.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.forLanguageTag("id-ID")));
+        for (RiwayatGaji r : mainApp.getListRiwayatGaji()) {
+            if (r.getIdKaryawan().equals(idKaryawan) && r.getPeriodeFormatted().equalsIgnoreCase(periodeTarget)) {
+                return r;
+            }
+        }
+        return null;
+    }
+
+    private String formatRupiah(double nilai) {
+        return String.format("Rp%,.0f", nilai).replace(',', '.');
+    }
+
     public Scene getScene() {
         return scene;
     }

@@ -4,65 +4,44 @@ import java.time.LocalDate;
 
 /**
  * Class turunan (Subclass) yang merepresentasikan Pegawai Berstatus Tetap (Full-time).
- * Pewarisan dari class Karyawan ini mencakup penambahan struktur data Tunjangan khusus
- * serta tanggal bergabung untuk menentukan siklus gajian bulanan.
+ * Menghitung masa kerja otomatis dari tanggal masuk untuk menentukan besaran Tunjangan.
  */
 public class KaryawanTetap extends Karyawan {
     
-    /** Komponen tunjangan loyalitas berbasis masa kerja. */
+    /** Komponen tunjangan loyalitas berbasis masa kerja otomatis. */
     private Tunjangan tunjangan;
 
     /**
-     * Constructor untuk membentuk identitas Karyawan Tetap beserta komponen gaji dan tanggal masuknya.
+     * Constructor untuk membentuk identitas Karyawan Tetap.
      *
      * @param id           ID identifikasi unik (misal: "T-01").
      * @param nama         Nama lengkap pegawai.
-     * @param jabatan      Objek Jabatan yang merepresentasikan level posisi struktural.
-     * @param tunjangan    Objek Tunjangan yang telah diinisialisasi masa kerjanya.
-     * @param tanggalMasuk Tanggal resmi karyawan mulai bekerja di perusahaan.
+     * @param jabatan      Objek Jabatan posisi struktural.
+     * @param departemen   Objek Departemen unit kerja.
+     * @param tanggalMasuk Tanggal resmi karyawan mulai bekerja.
      */
-    public KaryawanTetap(String id, String nama, Jabatan jabatan, Tunjangan tunjangan, LocalDate tanggalMasuk) {
-        super(id, nama, jabatan, tanggalMasuk);
-        this.tunjangan = tunjangan;
+    public KaryawanTetap(String id, String nama, Jabatan jabatan, Departemen departemen, LocalDate tanggalMasuk) {
+        super(id, nama, jabatan, departemen, tanggalMasuk);
+        this.tunjangan = new Tunjangan(getMasaKerja());
     }
 
-    /** 
-     * Mengambil objek tunjangan milik karyawan.
-     * 
-     * @return Objek Tunjangan.
-     */
+    /** @return Objek Tunjangan dengan masa kerja terkini. */
     public Tunjangan getTunjangan() { 
+        tunjangan.setMasaKerja(getMasaKerja());
         return tunjangan; 
     }
 
-    /** 
-     * Memperbarui komponen tunjangan karyawan.
-     * 
-     * @param tunjangan Objek Tunjangan baru.
-     */
-    public void setTunjangan(Tunjangan tunjangan) { 
-        this.tunjangan = tunjangan; 
-    }
+    /** @param tunjangan Objek Tunjangan baru. */
+    public void setTunjangan(Tunjangan tunjangan) { this.tunjangan = tunjangan; }
 
-    /**
-     * Implementasi spesifik untuk menghitung Take-Home Pay Karyawan Tetap.
-     * Menggunakan rumus: Nilai Gaji Pokok Jabatan + Nilai Nominal Tunjangan.
-     *
-     * @return Total akumulasi pendapatan kotor (double).
-     */
     @Override
     public double hitungGaji() {
-        return getGajiPokok() + tunjangan.hitungNominal();
+        return getGajiPokok() + getTunjangan().hitungNominal();
     }
 
-    /**
-     * Menghasilkan teks laporan rinci spesifik untuk Karyawan Tetap.
-     * 
-     * @return String berformat rapi yang menyertakan masa kerja dan tunjangan.
-     */
     @Override
     public String toString() {
-        return super.toString() + String.format(" | Masa Kerja: %d tahun | Tunjangan: Rp%.0f | Total Gaji Akhir: Rp%.0f", 
-                tunjangan.getMasaKerja(), tunjangan.hitungNominal(), hitungGaji());
+        return super.toString() + String.format(" | Tunjangan: Rp%.0f | Total Gaji Akhir: Rp%.0f", 
+                getTunjangan().hitungNominal(), hitungGaji());
     }
 }

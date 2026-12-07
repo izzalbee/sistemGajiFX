@@ -1,16 +1,20 @@
 package com.mycompany.sistemgajifx.model;
 
 import java.time.LocalDate;
+import java.time.Period;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 /**
  * Class abstract yang merepresentasikan entitas dasar Karyawan.
- * Class ini mengimplementasikan interface Penggajian serta mendefinisikan atribut umum
- * termasuk tanggal bergabung (tanggal masuk) yang menentukan jadwal pembayaran gaji.
+ * Mengimplementasikan interface Penggajian, menyimpan relasi ke Jabatan dan Departemen,
+ * serta menghitung masa kerja otomatis dari tanggal masuk perusahaan.
  */
 public abstract class Karyawan implements Penggajian {
     
+    /** Tanggal penggajian seragam perusahaan setiap bulannya. */
+    public static final int TANGGAL_GAJIAN_BULANAN = 1;
+
     /** Nomor identitas unik pegawai. */
     private String id;
     
@@ -20,121 +24,93 @@ public abstract class Karyawan implements Penggajian {
     /** Referensi jabatan yang diemban oleh pegawai. */
     private Jabatan jabatan;
 
+    /** Referensi departemen tempat pegawai bernaung. */
+    private Departemen departemen;
+
     /** Tanggal resmi karyawan mulai masuk dan bergabung dengan perusahaan. */
     private LocalDate tanggalMasuk;
 
-    /** Formatter standar tanggal dalam format Indonesia (contoh: "15 Januari 2024"). */
+    /** Formatter standar tanggal dalam format Indonesia. */
     private static final DateTimeFormatter FORMATTER_ID = 
             DateTimeFormatter.ofPattern("dd MMMM yyyy", Locale.forLanguageTag("id-ID"));
 
     /**
-     * Constructor untuk membentuk entitas Karyawan lengkap dengan tanggal masuk.
+     * Constructor untuk membentuk entitas Karyawan lengkap dengan departemen dan tanggal masuk.
      *
      * @param id           Nomor ID unik pegawai.
      * @param nama         Nama lengkap pegawai.
      * @param jabatan      Objek Jabatan yang mendefinisikan posisi dan gaji pokok dasar.
+     * @param departemen   Objek Departemen tempat karyawan ditugaskan.
      * @param tanggalMasuk Tanggal karyawan mulai masuk ke perusahaan.
      */
-    public Karyawan(String id, String nama, Jabatan jabatan, LocalDate tanggalMasuk) {
+    public Karyawan(String id, String nama, Jabatan jabatan, Departemen departemen, LocalDate tanggalMasuk) {
         this.id = id;
         this.nama = nama;
         this.jabatan = jabatan;
+        this.departemen = departemen;
         this.tanggalMasuk = tanggalMasuk;
     }
 
-    /** 
-     * Mengambil nomor ID pegawai.
-     * 
-     * @return ID unik pegawai dalam format String.
-     */
-    public String getId() { 
-        return id; 
-    }
-    
-    /** 
-     * Mengambil nama pegawai.
-     * 
-     * @return Nama lengkap pegawai.
-     */
-    public String getNama() {
-        return nama; 
-    }
-    
-    /** 
-     * Mengambil objek jabatan yang terkait dengan pegawai ini.
-     * 
-     * @return Objek Jabatan pegawai.
-     */
-    public Jabatan getJabatan() {
-        return jabatan; 
-    }
-    
-    /** 
-     * Mengambil nominal gaji pokok dari jabatan yang diemban.
-     * 
-     * @return Nominal gaji pokok (double).
-     */
-    public double getGajiPokok() { 
-        return jabatan.getGajiPokok(); 
-    }
+    /** @return ID unik pegawai. */
+    public String getId() { return id; }
+
+    /** @return Nama lengkap pegawai. */
+    public String getNama() { return nama; }
+
+    /** @param nama Nama baru pegawai. */
+    public void setNama(String nama) { this.nama = nama; }
+
+    /** @return Objek Jabatan pegawai. */
+    public Jabatan getJabatan() { return jabatan; }
+
+    /** @param jabatan Objek Jabatan baru pegawai. */
+    public void setJabatan(Jabatan jabatan) { this.jabatan = jabatan; }
+
+    /** @return Objek Departemen pegawai. */
+    public Departemen getDepartemen() { return departemen; }
+
+    /** @param departemen Objek Departemen baru pegawai. */
+    public void setDepartemen(Departemen departemen) { this.departemen = departemen; }
+
+    /** @return Nominal gaji pokok jabatan. */
+    public double getGajiPokok() { return jabatan.getGajiPokok(); }
+
+    /** @return Objek LocalDate tanggal masuk. */
+    public LocalDate getTanggalMasuk() { return tanggalMasuk; }
+
+    /** @param tanggalMasuk Tanggal masuk baru pegawai. */
+    public void setTanggalMasuk(LocalDate tanggalMasuk) { this.tanggalMasuk = tanggalMasuk; }
+
+    /** @return String tanggal masuk terformat dalam bahasa Indonesia. */
+    public String getTanggalMasukFormatted() { return tanggalMasuk.format(FORMATTER_ID); }
 
     /**
-     * Mengambil tanggal masuk karyawan ke perusahaan.
+     * Menghitung durasi masa kerja karyawan secara otomatis (dalam tahun penuh)
+     * dari tanggal masuk hingga tanggal hari ini.
      * 
-     * @return Objek LocalDate yang merepresentasikan tanggal masuk.
+     * @return Jumlah tahun masa kerja karyawan.
      */
-    public LocalDate getTanggalMasuk() {
-        return tanggalMasuk;
-    }
-
-    /**
-     * Mengambil tanggal masuk karyawan dalam format teks bahasa Indonesia yang rapi.
-     * 
-     * @return String tanggal terformat (contoh: "12 Maret 2023").
-     */
-    public String getTanggalMasukFormatted() {
-        return tanggalMasuk.format(FORMATTER_ID);
-    }
-
-    /**
-     * Menghitung tanggal pemberian gaji berikutnya secara otomatis berdasarkan tanggal masuk karyawan.
-     * Siklus pembayaran mengikuti tanggal masuk setiap bulannya: jika tanggal gajian pada bulan berjalan
-     * belum terlewati, maka gajian jatuh pada bulan ini; jika sudah terlewati, jatuh pada bulan berikutnya.
-     * 
-     * @return Objek LocalDate jadwal pembayaran gaji berikutnya.
-     */
-    public LocalDate getTanggalGajianBerikutnya() {
-        LocalDate hariIni = LocalDate.now();
-        int hariGajian = Math.min(tanggalMasuk.getDayOfMonth(), hariIni.lengthOfMonth());
-        LocalDate kandidatBulanIni = hariIni.withDayOfMonth(hariGajian);
-
-        if (!kandidatBulanIni.isBefore(hariIni)) {
-            return kandidatBulanIni;
-        } else {
-            LocalDate bulanDepan = hariIni.plusMonths(1);
-            int hariGajianBulanDepan = Math.min(tanggalMasuk.getDayOfMonth(), bulanDepan.lengthOfMonth());
-            return bulanDepan.withDayOfMonth(hariGajianBulanDepan);
+    public int getMasaKerja() {
+        if (tanggalMasuk == null || tanggalMasuk.isAfter(LocalDate.now())) {
+            return 0;
         }
+        return Period.between(tanggalMasuk, LocalDate.now()).getYears();
     }
 
     /**
-     * Mengambil tanggal pemberian gaji berikutnya dalam format teks bahasa Indonesia.
+     * Mengambil informasi jadwal pembayaran gaji bulanan yang berlaku seragam.
      * 
-     * @return String jadwal gajian berikutnya (contoh: "12 Desember 2026").
+     * @return String keterangan jadwal penggajian bulanan.
      */
-    public String getTanggalGajianFormatted() {
-        return getTanggalGajianBerikutnya().format(FORMATTER_ID);
+    public static String getJadwalGajianSeragam() {
+        return "Setiap awal bulan (tanggal " + TANGGAL_GAJIAN_BULANAN + ")";
     }
 
-    /**
-     * Menghasilkan representasi teks dari objek Karyawan beserta tanggal masuk dan jadwal gajian.
-     * 
-     * @return String yang berisi nama, jabatan, gaji pokok, tanggal masuk, dan jadwal gajian.
-     */
     @Override
     public String toString() {
-        return String.format("%s (%s) | Masuk: %s | Jadwal Gaji: %s | Gaji Pokok: Rp%.0f", 
-                nama, jabatan.getNamaJabatan(), getTanggalMasukFormatted(), 
-                getTanggalGajianFormatted(), getGajiPokok());
+        String namaDept = (departemen != null) ? departemen.getNamaDepartemen() : "-";
+        return String.format("%s (%s - %s) | Masuk: %s (%d thn) | Gaji Pokok: Rp%.0f", 
+                nama, jabatan.getNamaJabatan(), namaDept, getTanggalMasukFormatted(), 
+                getMasaKerja(), getGajiPokok());
     }
 }
