@@ -28,21 +28,43 @@ import javafx.stage.FileChooser;
  */
 public class FrameDetailFX {
 
+    /** Scene JavaFX yang menampung seluruh tata letak halaman detail slip gaji. */
     private Scene scene;
+
+    /** Referensi controller utama untuk mengakses data dan log transaksi perusahaan. */
     private MainFX mainApp;
+
+    /** Objek karyawan yang sedang ditampilkan rincian slip gajinya. */
     private Karyawan karyawan;
 
+    /** Warna latar belakang utama halaman (slate terang). */
     private final String COLOR_BG = "#F1F5F9";
+
+    /** Warna aksen utama elemen interaktif (indigo). */
     private final String COLOR_PRIMARY = "#4F46E5";
+
+    /** Warna teks utama bernuansa gelap. */
     private final String COLOR_TEXT_DARK = "#0F172A";
+
+    /** Warna teks sekunder bernuansa abu-abu redup. */
     private final String COLOR_TEXT_MUTED = "#64748B";
 
+    /**
+     * Constructor untuk membentuk halaman detail slip gaji bagi karyawan terpilih.
+     *
+     * @param mainApp  Referensi controller utama {@link MainFX}.
+     * @param karyawan Objek {@link Karyawan} yang akan ditampilkan detail gajinya.
+     */
     public FrameDetailFX(MainFX mainApp, Karyawan karyawan) {
         this.mainApp = mainApp;
         this.karyawan = karyawan;
         buatTampilanDetail();
     }
 
+    /**
+     * Menyusun komponen antarmuka kartu slip gaji, rincian komponen pendapatan,
+     * input jam kerja harian (khusus Freelance), tombol ekspor slip, serta tombol pembayaran gaji.
+     */
     private void buatTampilanDetail() {
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color: " + COLOR_BG + ";");
@@ -270,6 +292,11 @@ public class FrameDetailFX {
         this.scene = new Scene(root, 1320, 780);
     }
 
+    /**
+     * Mengekspor rincian slip gaji karyawan ke dalam berkas teks ({@code .txt}) melalui dialog penyimpanan berkas.
+     * Untuk karyawan {@link Freelance} yang gajinya sudah dicairkan bulan ini, nominal yang dicetak
+     * diambil dari riwayat pembayaran bulan berjalan.
+     */
     private void exportSlipTxt() {
         FileChooser fc = new FileChooser();
         fc.setTitle("Simpan Slip Gaji");
@@ -313,7 +340,6 @@ public class FrameDetailFX {
                     Freelance fl = (Freelance) karyawan;
                     double tarif = fl.getTarifPerJam();
 
-                    // Cek apakah gaji bulan ini sudah dibayarkan; jika sudah, ambil nominal dari RiwayatGaji
                     RiwayatGaji riwayatBulanIni = cariRiwayatGajiBulanIni(fl.getId(), periodeSekarang);
                     if (riwayatBulanIni != null) {
                         totalGajiSlip = riwayatBulanIni.getNominalDibayar();
@@ -342,6 +368,13 @@ public class FrameDetailFX {
         }
     }
 
+    /**
+     * Mencari catatan riwayat pembayaran gaji karyawan pada periode bulan tertentu.
+     *
+     * @param idKaryawan ID unik karyawan yang dicari.
+     * @param periode    Periode bulan dan tahun penggajian.
+     * @return Objek {@link RiwayatGaji} yang cocok, atau {@code null} jika belum ada catatan pembayaran.
+     */
     private RiwayatGaji cariRiwayatGajiBulanIni(String idKaryawan, YearMonth periode) {
         String periodeTarget = periode.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.forLanguageTag("id-ID")));
         for (RiwayatGaji r : mainApp.getListRiwayatGaji()) {
@@ -352,10 +385,21 @@ public class FrameDetailFX {
         return null;
     }
 
+    /**
+     * Memformat nilai numerik menjadi string mata uang Rupiah dengan pemisah ribuan titik.
+     *
+     * @param nilai Nominal uang bertipe double.
+     * @return String nominal terformat (contoh: {@code "Rp1.500.000"}).
+     */
     private String formatRupiah(double nilai) {
         return String.format("Rp%,.0f", nilai).replace(',', '.');
     }
 
+    /**
+     * Mengambil objek Scene JavaFX dari halaman detail slip gaji ini.
+     *
+     * @return Objek {@link Scene} untuk ditampilkan pada Stage utama.
+     */
     public Scene getScene() {
         return scene;
     }

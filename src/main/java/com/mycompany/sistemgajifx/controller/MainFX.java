@@ -36,6 +36,11 @@ public class MainFX extends Application {
     /** Daftar log riwayat karyawan yang berhenti, resign, atau pensiun. */
     private List<RiwayatResign> listRiwayatResign = new ArrayList<>();
 
+    /**
+     * Menginisialisasi dan menampilkan jendela utama aplikasi JavaFX saat pertama kali dijalankan.
+     *
+     * @param primaryStage Stage utama yang disediakan oleh runtime JavaFX.
+     */
     @Override
     public void start(Stage primaryStage) {
         this.primaryStage = primaryStage;
@@ -49,7 +54,7 @@ public class MainFX extends Application {
 
     /**
      * Menginisialisasi struktur organisasi (Perusahaan & Departemen), 10 data awal karyawan aktif,
-     * serta contoh awal log riwayat penggajian dan riwayat karyawan berhenti/pensiun.
+     * 10 data awal log riwayat penggajian (History), serta 10 data awal arsip Riwayat Karyawan.
      */
     private void inisialisasiData() {
         perusahaan = new Perusahaan("PT Maju Bersama");
@@ -78,15 +83,22 @@ public class MainFX extends Application {
         Jabatan jabFreelanceUI = new Jabatan("Freelance UI/UX Designer", 0);
         Jabatan jabFreelanceContent = new Jabatan("Freelance Content Writer", 0);
 
-        // 6 Karyawan Tetap
-        tambahKaryawan(new KaryawanTetap("T-01", "Budi Santoso", jabManagerIT, deptIT, LocalDate.of(2019, 5, 10)));
-        tambahKaryawan(new KaryawanTetap("T-02", "Andi Pratama", jabStaffHRD, deptHRD, LocalDate.of(2024, 3, 25)));
-        tambahKaryawan(new KaryawanTetap("T-03", "Citra Lestari", jabSeniorDev, deptIT, LocalDate.of(2022, 8, 5)));
-        tambahKaryawan(new KaryawanTetap("T-04", "Dimas Anggara", jabManagerHRD, deptHRD, LocalDate.of(2020, 1, 15)));
-        tambahKaryawan(new KaryawanTetap("T-05", "Eka Putri", jabFinance, deptFinance, LocalDate.of(2023, 11, 28)));
-        tambahKaryawan(new KaryawanTetap("T-06", "Fajar Nugroho", jabFrontend, deptIT, LocalDate.of(2026, 9, 2)));
+        // 6 Karyawan Tetap Aktif
+        Karyawan t1 = new KaryawanTetap("T-01", "Budi Santoso", jabManagerIT, deptIT, LocalDate.of(2019, 5, 10));
+        Karyawan t2 = new KaryawanTetap("T-02", "Andi Pratama", jabStaffHRD, deptHRD, LocalDate.of(2024, 3, 25));
+        Karyawan t3 = new KaryawanTetap("T-03", "Citra Lestari", jabSeniorDev, deptIT, LocalDate.of(2022, 8, 5));
+        Karyawan t4 = new KaryawanTetap("T-04", "Dimas Anggara", jabManagerHRD, deptHRD, LocalDate.of(2020, 1, 15));
+        Karyawan t5 = new KaryawanTetap("T-05", "Eka Putri", jabFinance, deptFinance, LocalDate.of(2023, 11, 28));
+        Karyawan t6 = new KaryawanTetap("T-06", "Fajar Nugroho", jabFrontend, deptIT, LocalDate.of(2026, 9, 2));
 
-        // 4 Karyawan Freelance (termasuk catatan jam lintas bulan November & Desember 2026)
+        tambahKaryawan(t1);
+        tambahKaryawan(t2);
+        tambahKaryawan(t3);
+        tambahKaryawan(t4);
+        tambahKaryawan(t5);
+        tambahKaryawan(t6);
+
+        // 4 Karyawan Freelance Aktif
         Freelance f1 = new Freelance("F-01", "Siti Aminah", jabFreelanceProg, deptIT, 120000, LocalDate.of(2026, 6, 12));
         f1.tambahJamKerjaHarian(LocalDate.of(2026, 11, 20), 7);
         f1.tambahJamKerjaHarian(LocalDate.of(2026, 12, 1), 8);
@@ -110,15 +122,62 @@ public class MainFX extends Application {
         tambahKaryawan(f3);
         tambahKaryawan(f4);
 
-        // Contoh awal Log Riwayat Pembayaran Gaji (Periode November 2026)
-        Karyawan kBudi = listKaryawan.get(0);
-        Karyawan kCitra = listKaryawan.get(2);
-        listRiwayatGaji.add(new RiwayatGaji("PAY-202611-001", kBudi, YearMonth.of(2026, 11), LocalDate.of(2026, 11, 1), kBudi.hitungGaji()));
-        listRiwayatGaji.add(new RiwayatGaji("PAY-202611-002", kCitra, YearMonth.of(2026, 11), LocalDate.of(2026, 11, 1), kCitra.hitungGaji()));
+        // ==================== 10 DATA AWAL HISTORY PEMBAYARAN GAJI ====================
+        YearMonth okt2026 = YearMonth.of(2026, 10);
+        YearMonth nov2026 = YearMonth.of(2026, 11);
 
-        // Contoh awal Log Riwayat Karyawan Berhenti / Pensiun
-        Karyawan mantan1 = new KaryawanTetap("T-00", "Rudi Hartono", new Jabatan("Senior Accountant", 8000000), deptFinance, LocalDate.of(2016, 4, 10));
-        listRiwayatResign.add(new RiwayatResign(mantan1, LocalDate.of(2026, 10, 31), "Pensiun Normal"));
+        listRiwayatGaji.add(new RiwayatGaji("PAY-202611-010", f4, nov2026, LocalDate.of(2026, 11, 3), 1875000));
+        listRiwayatGaji.add(new RiwayatGaji("PAY-202611-009", f2, nov2026, LocalDate.of(2026, 11, 1), 2400000));
+        listRiwayatGaji.add(new RiwayatGaji("PAY-202611-008", f1, nov2026, LocalDate.of(2026, 11, 1), 3600000));
+        listRiwayatGaji.add(new RiwayatGaji("PAY-202611-007", t6, nov2026, LocalDate.of(2026, 11, 2), t6.hitungGaji()));
+        listRiwayatGaji.add(new RiwayatGaji("PAY-202611-006", t5, nov2026, LocalDate.of(2026, 11, 1), t5.hitungGaji()));
+        listRiwayatGaji.add(new RiwayatGaji("PAY-202611-005", t4, nov2026, LocalDate.of(2026, 11, 1), t4.hitungGaji()));
+        listRiwayatGaji.add(new RiwayatGaji("PAY-202611-004", t3, nov2026, LocalDate.of(2026, 11, 1), t3.hitungGaji()));
+        listRiwayatGaji.add(new RiwayatGaji("PAY-202611-003", t2, nov2026, LocalDate.of(2026, 11, 4), t2.hitungGaji()));
+        listRiwayatGaji.add(new RiwayatGaji("PAY-202611-002", t1, nov2026, LocalDate.of(2026, 11, 1), t1.hitungGaji()));
+        listRiwayatGaji.add(new RiwayatGaji("PAY-202610-001", t1, okt2026, LocalDate.of(2026, 10, 1), t1.hitungGaji()));
+
+        // ==================== 10 DATA AWAL RIWAYAT KARYAWAN (ARSIP) ====================
+        listRiwayatResign.add(new RiwayatResign(
+            new KaryawanTetap("T-00", "Rudi Hartono", new Jabatan("Senior Accountant", 8000000), deptFinance, LocalDate.of(2016, 4, 10)),
+            LocalDate.of(2026, 10, 31), "Pensiun Normal"
+        ));
+        listRiwayatResign.add(new RiwayatResign(
+            new KaryawanTetap("T-99", "Maya Sari", new Jabatan("Digital Marketing Specialist", 6500000), deptMarketing, LocalDate.of(2021, 6, 15)),
+            LocalDate.of(2026, 9, 30), "Resign / Mengundurkan Diri"
+        ));
+        listRiwayatResign.add(new RiwayatResign(
+            new Freelance("F-98", "Bagus Setiawan", new Jabatan("Freelance Mobile Developer", 0), deptIT, 130000, LocalDate.of(2025, 3, 1)),
+            LocalDate.of(2026, 8, 31), "Kontrak Kerja Selesai"
+        ));
+        listRiwayatResign.add(new RiwayatResign(
+            new KaryawanTetap("T-97", "Dewi Kartika", new Jabatan("Recruitment Specialist", 5500000), deptHRD, LocalDate.of(2022, 2, 14)),
+            LocalDate.of(2026, 7, 20), "Resign / Mengundurkan Diri"
+        ));
+        listRiwayatResign.add(new RiwayatResign(
+            new KaryawanTetap("T-96", "Hendra Gunawan", new Jabatan("Finance Manager", 11500000), deptFinance, LocalDate.of(2014, 1, 10)),
+            LocalDate.of(2026, 6, 30), "Pensiun"
+        ));
+        listRiwayatResign.add(new RiwayatResign(
+            new Freelance("F-95", "Nadia Putri", new Jabatan("Freelance Graphic Designer", 0), deptMarketing, 90000, LocalDate.of(2025, 11, 1)),
+            LocalDate.of(2026, 5, 31), "Kontrak Kerja Selesai"
+        ));
+        listRiwayatResign.add(new RiwayatResign(
+            new KaryawanTetap("T-94", "Reza Rahadian", new Jabatan("DevOps Engineer", 9000000), deptIT, LocalDate.of(2020, 9, 1)),
+            LocalDate.of(2026, 4, 15), "Mutasi / Lainnya"
+        ));
+        listRiwayatResign.add(new RiwayatResign(
+            new KaryawanTetap("T-93", "Sinta Dewi", new Jabatan("Tax & Audit Officer", 6200000), deptFinance, LocalDate.of(2023, 5, 8)),
+            LocalDate.of(2026, 3, 31), "Resign / Mengundurkan Diri"
+        ));
+        listRiwayatResign.add(new RiwayatResign(
+            new Freelance("F-92", "Kevin Sanjaya", new Jabatan("Freelance QA Tester", 0), deptIT, 85000, LocalDate.of(2025, 6, 10)),
+            LocalDate.of(2026, 2, 28), "Kontrak Kerja Selesai"
+        ));
+        listRiwayatResign.add(new RiwayatResign(
+            new KaryawanTetap("T-91", "Ratna Sari", new Jabatan("Brand Strategist", 7500000), deptMarketing, LocalDate.of(2019, 11, 12)),
+            LocalDate.of(2026, 1, 31), "Resign / Mengundurkan Diri"
+        ));
     }
 
     /** @return Objek Perusahaan utama. */
@@ -181,7 +240,11 @@ public class MainFX extends Application {
     }
 
     /**
-     * Mengecek apakah karyawan tertentu sudah menerima pencairan gaji pada periode (bulan & tahun) tertentu.
+     * Mengecek apakah karyawan tertentu sudah menerima pencairan gaji pada periode (bulan dan tahun) tertentu.
+     *
+     * @param karyawan Objek Karyawan yang akan diperiksa status pembayarannya.
+     * @param periode  Periode bulan dan tahun penggajian.
+     * @return {@code true} jika gaji periode tersebut sudah dicatat, atau {@code false} jika belum.
      */
     public boolean sudahDibayarPeriodeIni(Karyawan karyawan, YearMonth periode) {
         for (RiwayatGaji r : listRiwayatGaji) {
@@ -195,6 +258,12 @@ public class MainFX extends Application {
     /**
      * Mencatat transaksi pencairan gaji baru ke dalam log riwayat pembayaran gaji.
      * Menolak pencatatan jika karyawan sudah pernah dibayarkan pada bulan dan tahun yang sama.
+     *
+     * @param karyawan     Objek Karyawan penerima pembayaran gaji.
+     * @param periode      Periode bulan dan tahun penggajian.
+     * @param tanggalBayar Tanggal aktual pencairan gaji dilakukan.
+     * @return Objek {@link RiwayatGaji} baru yang berhasil dicatat.
+     * @throws IllegalStateException Jika gaji karyawan pada periode tersebut sudah pernah dibayarkan.
      */
     public RiwayatGaji catatPembayaranGaji(Karyawan karyawan, YearMonth periode, LocalDate tanggalBayar) {
         if (sudahDibayarPeriodeIni(karyawan, periode)) {
@@ -210,15 +279,16 @@ public class MainFX extends Application {
         return logBaru;
     }
 
-    /** Menampilkan halaman utama (FrameUtamaFX). */
+    /** Menampilkan halaman utama ({@link FrameUtamaFX}) pada jendela aplikasi. */
     public void bukaFrameUtama() {
         FrameUtamaFX frameUtama = new FrameUtamaFX(this);
         primaryStage.setScene(frameUtama.getScene());
     }
 
     /**
-     * Menampilkan halaman rincian slip gaji (FrameDetailFX).
-     * @param karyawanTerpilih Karyawan yang dipilih pengguna.
+     * Menampilkan halaman rincian slip gaji ({@link FrameDetailFX}) untuk karyawan yang dipilih.
+     *
+     * @param karyawanTerpilih Objek Karyawan yang dipilih pengguna dari tabel direktori.
      */
     public void bukaFrameDetail(Karyawan karyawanTerpilih) {
         FrameDetailFX frameDetail = new FrameDetailFX(this, karyawanTerpilih);
@@ -226,7 +296,8 @@ public class MainFX extends Application {
     }
 
     /**
-     * Entry point aplikasi JavaFX.
+     * Entry point utama aplikasi JavaFX.
+     *
      * @param args Argumen baris perintah.
      */
     public static void main(String[] args) {

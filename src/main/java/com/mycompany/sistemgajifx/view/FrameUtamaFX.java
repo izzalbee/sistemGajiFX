@@ -39,23 +39,50 @@ import javafx.stage.Stage;
  */
 public class FrameUtamaFX {
     
+    /** Scene JavaFX utama yang menampung sidebar dan area konten dinamis. */
     private Scene scene;
+
+    /** Referensi controller utama untuk akses data dan navigasi antar halaman. */
     private MainFX mainApp;
+
+    /** Menyimpan referensi karyawan yang sedang dipilih pada tabel direktori. */
     private Karyawan karyawanTerpilih;
+
+    /** Kontainer tata letak utama yang membagi area kiri (sidebar) dan tengah (konten). */
     private BorderPane rootLayout;
+
+    /** Menyimpan tombol menu navigasi yang sedang aktif untuk pengaturan gaya visual. */
     private Button tombolAktif;
     
+    /** Warna latar belakang kanvas utama (slate terang). */
     private final String COLOR_BG = "#F1F5F9"; 
+
+    /** Warna latar belakang sidebar navigasi (indigo). */
     private final String COLOR_SIDEBAR = "#4F46E5"; 
+
+    /** Warna aksen utama tombol aksi (biru). */
     private final String COLOR_PRIMARY = "#3B82F6"; 
+
+    /** Warna teks utama bernuansa gelap. */
     private final String COLOR_TEXT_DARK = "#0F172A"; 
+
+    /** Warna teks sekunder bernuansa abu-abu redup. */
     private final String COLOR_TEXT_MUTED = "#64748B"; 
 
+    /**
+     * Constructor untuk membentuk antarmuka utama aplikasi penggajian.
+     *
+     * @param mainApp Referensi controller utama {@link MainFX}.
+     */
     public FrameUtamaFX(MainFX mainApp) {
         this.mainApp = mainApp;
         buatTampilanUtama();
     }
 
+    /**
+     * Menginisialisasi struktur {@link BorderPane}, memuat sidebar navigasi,
+     * menampilkan halaman default Dashboard, dan melampirkan stylesheet CSS.
+     */
     private void buatTampilanUtama() {
         rootLayout = new BorderPane();
         rootLayout.setStyle("-fx-background-color: " + COLOR_BG + ";");
@@ -72,6 +99,11 @@ public class FrameUtamaFX {
         }
     }
 
+    /**
+     * Membentuk panel navigasi samping (sidebar) beserta logo aplikasi dan tombol perpindahan halaman.
+     *
+     * @return Kontainer {@link VBox} berisi menu navigasi sidebar.
+     */
     private VBox buatSidebar() {
         VBox sidebar = new VBox(12);
         sidebar.setPrefWidth(250);
@@ -121,6 +153,11 @@ public class FrameUtamaFX {
         return sidebar;
     }
 
+    /**
+     * Memperbarui indikator visual tombol navigasi yang sedang aktif pada sidebar.
+     *
+     * @param btnBaru Tombol menu yang baru diklik pengguna.
+     */
     private void setMenuAktif(Button btnBaru) {
         if (tombolAktif != null) {
             tombolAktif.getStyleClass().setAll("nav-btn");
@@ -129,6 +166,12 @@ public class FrameUtamaFX {
         tombolAktif.getStyleClass().setAll("nav-btn-active");
     }
 
+    /**
+     * Membuat komponen tombol menu standar untuk sidebar navigasi.
+     *
+     * @param teks Label teks yang ditampilkan pada tombol menu.
+     * @return Objek {@link Button} dengan kelas gaya {@code nav-btn}.
+     */
     private Button buatTombolMenu(String teks) {
         Button btn = new Button(teks);
         btn.setMaxWidth(Double.MAX_VALUE);
@@ -136,6 +179,12 @@ public class FrameUtamaFX {
         return btn;
     }
 
+    /**
+     * Menyusun tampilan halaman Dashboard yang berisi kartu ringkasan KPI perusahaan
+     * dan tabel rekapitulasi anggaran gaji per departemen.
+     *
+     * @return Kontainer {@link VBox} halaman Dashboard.
+     */
     private VBox buatHalamanDashboard() {
         VBox layout = new VBox(24);
         layout.setPadding(new Insets(35, 42, 35, 42));
@@ -229,6 +278,15 @@ public class FrameUtamaFX {
         return layout;
     }
 
+    /**
+     * Membentuk komponen kartu ringkasan statistik dengan latar gradasi warna.
+     *
+     * @param judul      Judul metrik KPI pada kartu.
+     * @param angka      Nilai statistik utama yang ditampilkan.
+     * @param colorStart Kode warna hex awal gradasi.
+     * @param colorEnd   Kode warna hex akhir gradasi.
+     * @return Kontainer {@link VBox} kartu statistik.
+     */
     private VBox buatKartuBerwarna(String judul, String angka, String colorStart, String colorEnd) {
         VBox card = new VBox(10);
         card.setAlignment(Pos.CENTER_LEFT);
@@ -255,6 +313,12 @@ public class FrameUtamaFX {
         return card;
     }
 
+    /**
+     * Menyusun tampilan halaman Direktori Karyawan Aktif lengkap dengan fitur pencarian,
+     * filter status/departemen, pengurutan data, serta tombol aksi CRUD.
+     *
+     * @return Kontainer {@link VBox} halaman Employee.
+     */
     private VBox buatHalamanDataKaryawan() {
         VBox layout = new VBox(18);
         layout.setPadding(new Insets(35, 42, 35, 42));
@@ -558,6 +622,11 @@ public class FrameUtamaFX {
         return layout;
     }
 
+    /**
+     * Menyusun tampilan halaman History Pembayaran Gaji yang menampilkan log transaksi pencairan gaji.
+     *
+     * @return Kontainer {@link VBox} halaman History.
+     */
     private VBox buatHalamanRiwayatGaji() {
         VBox layout = new VBox(20);
         layout.setPadding(new Insets(35, 42, 35, 42));
@@ -665,6 +734,12 @@ public class FrameUtamaFX {
         return layout;
     }
 
+    /**
+     * Menyusun tampilan halaman Riwayat Karyawan yang memuat arsip mantan pegawai
+     * yang telah mengundurkan diri, pensiun, atau menyelesaikan kontrak.
+     *
+     * @return Kontainer {@link VBox} halaman Riwayat Karyawan.
+     */
     private VBox buatHalamanRiwayatResign() {
         VBox layout = new VBox(20);
         layout.setPadding(new Insets(35, 42, 35, 42));
@@ -748,6 +823,15 @@ public class FrameUtamaFX {
         return layout;
     }
 
+    /**
+     * Menampilkan jendela modal form untuk menambah pegawai baru atau memperbarui data pegawai yang sudah ada,
+     * lengkap dengan validasi keunikan ID Pegawai.
+     *
+     * @param targetEdit   Objek {@link Karyawan} yang akan diedit, atau {@code null} untuk mode tambah baru.
+     * @param masterData   Koleksi utama data karyawan yang ditampilkan pada tabel direktori.
+     * @param tabel        Komponen {@link TableView} direktori karyawan untuk penyegaran tampilan.
+     * @param updateFilter Callback {@link Runnable} untuk memperbarui filter dan informasi jumlah data.
+     */
     private void tampilkanFormPegawai(Karyawan targetEdit, ObservableList<Karyawan> masterData,
                                       TableView<Karyawan> tabel, Runnable updateFilter) {
         boolean isEdit = (targetEdit != null);
@@ -910,6 +994,12 @@ public class FrameUtamaFX {
         stage.showAndWait();
     }
 
+    /**
+     * Membuat komponen input teks standar dengan placeholder dan styling seragam.
+     *
+     * @param prompt Teks petunjuk (placeholder) pada kolom input.
+     * @return Objek {@link TextField} yang sudah dikonfigurasi.
+     */
     private TextField buatTextField(String prompt) {
         TextField tf = new TextField();
         tf.setPromptText(prompt);
@@ -917,5 +1007,10 @@ public class FrameUtamaFX {
         return tf;
     }
 
+    /**
+     * Mengambil objek Scene JavaFX utama dari antarmuka aplikasi.
+     *
+     * @return Objek {@link Scene} utama untuk dipasang pada Stage.
+     */
     public Scene getScene() { return scene; }
 }

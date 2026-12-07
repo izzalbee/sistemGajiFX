@@ -1,10 +1,4 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.sistemgajifx.controller;
-
-import com.mycompany.sistemgajifx.controller.MainFX;
 
 /**
  * Class pemancing (Launcher) untuk menjalankan aplikasi JavaFX.
@@ -12,6 +6,12 @@ import com.mycompany.sistemgajifx.controller.MainFX;
  * sehingga pustaka JavaFX dapat dimuat dengan lancar tanpa error inisialisasi.
  */
 public class Launcher {
+
+    /**
+     * Method utama (entry point) alternatif yang memanggil method {@code main} pada {@link MainFX}.
+     *
+     * @param args Argumen baris perintah yang diteruskan ke aplikasi utama.
+     */
     public static void main(String[] args) {
         // Memanggil fungsi main dari class MainFX secara tidak langsung
         MainFX.main(args);
